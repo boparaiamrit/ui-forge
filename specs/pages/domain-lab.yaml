@@ -1,0 +1,112 @@
+id: domain-lab
+route: /domain-lab
+title: Domain & Media Lab
+subtitle: Completes 100% UI Forge product component coverage — ISO-18004 QR SVG, Brand Image Cropper, Safe Markdown, Policy/Certificate Viewer, Live SSE AI Chat, Choropleth World Map, Voice Vishing Console, and Collapsible Org-Chart Tree.
+layout: tabbed
+breadcrumbs:
+  - label: Operations
+  - label: Domain & Media Lab
+
+tabs:
+  - id: tab-media
+    label: QR, Cropper & Policy PDF
+    badge: 4 Blocks
+  - id: tab-ai
+    label: AI Security Assistant
+    badge: Live SSE
+  - id: tab-geo
+    label: Global Geo Risk Map
+    badge: SVG Map
+  - id: tab-voice
+    label: Voice & Vishing Lab
+    badge: Waveform
+  - id: tab-org
+    label: Org-Chart Hierarchy
+    badge: Tree
+
+widgets:
+  - id: domain-media-tools
+    type: media-tools
+    title: Quishing QR, Brand Cropper, Markdown & Policy Viewer
+    slot: main
+    tabId: tab-media
+    loading: eager
+    skeleton: media-tools
+    errorPolicy: isolate
+    allowFaultTest: true
+    defaultQrUrl: https://portal.ae.uiforge.dev/verify/q4-drill
+    documentEndpoint: /v1/studio/policy-doc
+    markdownSample: |
+      ### Quishing & ESA Readiness
+
+      - **Zero-Dep QR:** Encoded via ISO/IEC 18004 Reed-Solomon GF(256)
+      - **Safe Links:** Blocks `javascript:` payloads structurally
+
+      | Control | Library Replaced | Size |
+      |---|---|---:|
+      | QR SVG | `qrcode` (98 files) | 4 kB |
+      | Markdown | `react-markdown` (35) | 3 kB |
+
+      > Verified across **React 19** and **Vue 3.5** with [UI Forge](https://uiforge.dev).
+
+  - id: ai-security-assistant
+    type: ai-chat
+    title: UI Forge AI Risk Assistant
+    subtitle: Streams live Server-Sent Events (tool execution cards + GFM Markdown tables) with zero @assistant-ui or react-markdown dependencies.
+    slot: main
+    tabId: tab-ai
+    loading: lazy
+    skeleton: ai-chat
+    errorPolicy: isolate
+    allowFaultTest: true
+    streamEndpoint: /v1/studio/ai-chat
+    quickPrompts:
+      - Which department has the highest phishing click risk?
+      - Draft an executive Q4 resilience brief for UAE leadership
+      - Audit our ESA owned-sender bypass configuration
+
+  - id: global-geo-risk-map
+    type: geo-map
+    title: Global Phishing Exposure Choropleth Map
+    subtitle: Zero-dependency inline SVG world map with 5-tier heat quantization, inline SVG Flag callouts, and accessible Data Table toggle (replaces react-simple-maps).
+    slot: main
+    tabId: tab-geo
+    loading: lazy
+    skeleton: geo-map
+    errorPolicy: isolate
+    allowFaultTest: true
+    metricLabel: Risk Index
+    dataSource:
+      endpoint: /v1/studio/geo-risk
+      queryKey: [studio, geo-risk]
+      staleTimeMs: 30000
+
+  - id: vishing-voice-console
+    type: voice-console
+    title: Live Vishing & Deepfake Practice Console
+    subtitle: Pure SVG audio waveform, call state controls, and real-time red-flag pretext coaching (replaces @livekit/components-react UI).
+    slot: main
+    tabId: tab-voice
+    loading: lazy
+    skeleton: voice-console
+    errorPolicy: isolate
+    allowFaultTest: true
+    dataSource:
+      endpoint: /v1/studio/voice-scenarios
+      queryKey: [studio, voice-scenarios]
+      staleTimeMs: 30000
+
+  - id: recipient-org-chart
+    type: org-chart
+    title: Organization Risk Hierarchy Tree
+    subtitle: Pure L0 Reingold-Tilford tree layout with SVG cubic-bezier connectors, collapsible subtrees, and risk badges (replaces d3-hierarchy).
+    slot: main
+    tabId: tab-org
+    loading: lazy
+    skeleton: org-chart
+    errorPolicy: isolate
+    allowFaultTest: true
+    dataSource:
+      endpoint: /v1/studio/org-chart
+      queryKey: [studio, org-chart]
+      staleTimeMs: 30000

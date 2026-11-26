@@ -1,0 +1,80 @@
+# ==============================================================================
+# TIER 6 — Cross-Module Hierarchy, Integration & SRP Boundary YAML (`specs/integrations.yaml`)
+# ==============================================================================
+# Solves how modules communicate WITHOUT circular imports, table leakage, or
+# tangled dependencies (combining UI Forge's `ui-forge-dependency-check` + `recipient-resolver`
+# facade + `workflow action-adapter` with Superdev's `navree check` DI graph).
+# Mechanically validated for DAG acyclicity & hierarchy direction by `check:protocol`.
+
+integrationVersion: "5.0.0"
+
+hierarchyTiers:
+  - tier: 0
+    name: "Kernel & Platform Foundation"
+    description: "Auth, Tenants/Workspaces, RBAC/CASL, Audit Log, Settings Inheritance, Mail/Queue Infra"
+    modules: ["auth", "workspaces", "audit", "settings"]
+  - tier: 1
+    name: "Core Identity & Shared Libraries"
+    description: "Person Entity, Recipients Directory, Shared Company Libraries (Templates/Scenarios/Courses)"
+    modules: ["persons", "recipients", "libraries"]
+  - tier: 2
+    name: "Domain Execution Engines"
+    description: "Phishing Campaigns, Training/LMS, Announcements, Vishing, JIT Coach, Portal"
+    modules: ["phishing", "training", "announcements", "vishing", "jit-coach"]
+  - tier: 3
+    name: "Cross-Cutting Intelligence, Automation & Observability"
+    description: "Workflows, Activity & Ribbon Ops, AI Assistant, Company Reports & Executive Dashboards"
+    modules: ["activity", "workflows", "ai-assistant", "reports"]
+
+integrationLaws:
+  forbidCircularDependencies: true
+  forbidLowerTierImportingHigherTier: true
+  forbidDirectCrossModuleTableReads: true
+  requirePublicFacadeOrDomainEvent: true
+  requireTenantContextPropagation: true
+
+publicFacades:
+  - id: "recipients.resolveAudience"
+    ownerModule: "recipients"
+    tier: 1
+    mode: "sync-facade"
+    description: "Resolves dynamic/static group rules into deduplicated tenant-scoped target IDs (mirrors UI Forge modules/shared/campaign-recipients/recipient-resolver.service.ts)."
+    inputContract: "{ workspaceId, groupIds?, dynamicRuleTree?, excludeSuppressed: true }"
+    outputContract: "{ totalCount, recipientIds[], truncated }"
+    allowedConsumers: ["phishing", "training", "announcements", "vishing", "workflows", "activity"]
+  - id: "recipients.scoreMlCohort"
+    ownerModule: "recipients"
+    tier: 1
+    mode: "grpc-facade"
+    description: "Returns bounded [0..100] ML cohort human-risk scores and explainable factor weights."
+    inputContract: "{ workspaceId, cohortId? }"
+    outputContract: "{ modelVersion, cohortMeanRisk, highRiskCount, topFactor }"
+    allowedConsumers: ["activity", "reports", "ai-assistant", "workflows"]
+  - id: "activity.recordSecurityEvent"
+    ownerModule: "activity"
+    tier: 3
+    mode: "async-event"
+    description: "Ingests immutable security/simulation events emitted by lower-tier modules via domain event bus without creating a reverse dependency."
+    inputContract: "{ workspaceId, actor, summary, severity, sourceModule }"
+    outputContract: "{ accepted: true }"
+    allowedConsumers: ["phishing", "recipients", "vishing", "jit-coach", "workflows"]
+
+moduleDependencies:
+  - module: "recipients"
+    tier: 1
+    dependsOn: ["auth", "workspaces", "audit", "persons"]
+    consumesFacades: []
+    emitsEvents:
+      - "recipients.created"
+      - "recipients.bulk_suppressed"
+      - "recipients.import.staged"
+      - "recipients.risk.rescored"
+  - module: "activity"
+    tier: 3
+    dependsOn: ["auth", "workspaces", "audit", "recipients"]
+    consumesFacades: ["recipients.scoreMlCohort"]
+    emitsEvents:
+      - "activity.event.acknowledged"
+    subscribesEvents:
+      - "recipients.import.staged"
+      - "recipients.risk.rescored"

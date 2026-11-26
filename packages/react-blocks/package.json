@@ -1,0 +1,32 @@
+{
+  "name": "@ui-forge/react-blocks",
+  "version": "2.0.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./atoms/*": "./src/l1-atoms/*.tsx",
+    "./molecules/*": "./src/l2-molecules/*.tsx",
+    "./compounds/*": "./src/l3-compounds/*.tsx",
+    "./widgets/*": "./src/l4-widgets/*.tsx",
+    "./layouts/*": "./src/l5-layouts/*.tsx"
+  },
+  "dependencies": {
+    "@ui-forge/contracts": "workspace:*",
+    "@tanstack/react-query": "^5.108.4",
+    "node-editor": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/boparaiamrit/ui-forge.git"
+  }
+}

@@ -1,0 +1,160 @@
+# ==============================================================================
+# Domain Contract: UI Forge Recipients, Dynamic Groups, CSV Import & ML Risk Scoring
+# ==============================================================================
+# Mirrors the real production UI Forge `apps/api/src/modules/recipients/` domain
+# (17 NestJS controllers, 41 frontend routes) across REST, gRPC-Web ML scoring,
+# Navree API cursor pagination, and Navree Native data-quality briefs.
+
+domain: recipients
+version: "1.0.0"
+owner: "UI Forge Core Platform"
+tenantScoped: true
+
+permissions:
+  - id: recipients:read
+    description: View recipient directory, dynamic groups, org-chart, audit log, and data-quality metrics.
+  - id: recipients:write
+    description: Create/edit recipients, assign groups/tags, and configure dynamic rules.
+  - id: recipients:delete
+    description: Suppress, soft-delete, or restore recipients from recycle bin.
+  - id: recipients:import
+    description: Upload CSV/XLSX recipient batches via DropZone staging pipeline.
+  - id: recipients:sync
+    description: Trigger directory sync (Microsoft 365, Google Workspace, Okta, LDAP, SCIM).
+
+entities:
+  Recipient:
+    description: Tenant-scoped employee or contractor profile with ML human-risk score and org hierarchy.
+    fields:
+      id: { type: string, required: true }
+      workspaceId: { type: string, required: true, indexed: true }
+      fullName: { type: string, required: true, userText: true }
+      email: { type: string, required: true, indexed: true }
+      phoneE164: { type: string, required: false }
+      department: { type: string, required: true }
+      groupName: { type: string, required: true }
+      managerId: { type: string, required: false }
+      riskScore: { type: number, required: true }
+      status: { type: enum, values: [active, onboarding, suppressed], required: true }
+      tags: { type: array, required: true }
+      lastTrainedAt: { type: string, required: true }
+  RecipientAuditEvent:
+    description: Immutable cursor-paginated audit entry for recipient lifecycle & ML risk changes.
+    fields:
+      id: { type: string, required: true }
+      actor: { type: string, required: true, userText: true }
+      summary: { type: string, required: true }
+      detail: { type: string, required: false }
+      severity: { type: enum, values: [info, low, medium, high, critical], required: true }
+      countryCode: { type: string, required: false }
+      protocol: { type: string, required: false }
+      timestamp: { type: string, required: true }
+
+businessInvariants:
+  - id: INV-REC-01
+    rule: Every query, import, ML scoring run, and mutation MUST scope strictly by (companyId, workspaceId, domainId) and exclude deletedAt IS NOT NULL outside recycle-bin.
+    onViolation: HTTP 403 / gRPC PERMISSION_DENIED (7)
+  - id: INV-REC-02
+    rule: Recipient email MUST be unique (case-insensitive) within the active tenant workspace.
+    onViolation: HTTP 400 fieldErrors { email } / gRPC INVALID_ARGUMENT (3)
+  - id: INV-REC-03
+    rule: Manager hierarchy assignments MUST reject self-reference or cycles (A -> B -> A) to keep org-chart acyclic.
+    onViolation: HTTP 400 code=MANAGER_CYCLE fieldErrors { managerId }
+  - id: INV-REC-04
+    rule: Soft-deleting a recipient preserves org-chart edges and moves record to Recycle Bin for lossless restore.
+    onViolation: HTTP 409 FAILED_PRECONDITION
+  - id: INV-REC-05
+    rule: Audit & large directory feeds MUST use O(1) keyset cursor pagination (cursor, nextCursor, hasMore) for infinite scrolling.
+    onViolation: Reject invalid cursor with HTTP 400 INVALID_ARGUMENT
+  - id: INV-REC-06
+    rule: ML cohort risk scores MUST stay bounded in [0, 100] and return explainable model version + top factor weights.
+    onViolation: Clamp & emit model-guard warning; never return NaN/Infinity.
+
+operations:
+  - id: recipients.list
+    protocol: rest
+    endpoint: /v1/recipients
+    httpMethod: GET
+    permission: recipients:read
+    output:
+      items: { type: array, itemEntity: Recipient }
+      total: { type: number }
+      page: { type: number }
+      pageSize: { type: number }
+      hasMore: { type: boolean }
+
+  - id: recipients.create
+    protocol: rest
+    endpoint: /v1/recipients
+    httpMethod: POST
+    permission: recipients:write
+    auditEvent: "recipients.created"
+    input:
+      fullName: { type: string, required: true }
+      email: { type: string, required: true }
+      department: { type: string, required: true }
+    output:
+      ok: { type: boolean }
+      id: { type: string }
+      message: { type: string }
+
+  - id: recipients.bulkSuppress
+    protocol: rest
+    endpoint: /v1/recipients/bulk-suppress
+    httpMethod: POST
+    permission: recipients:delete
+    idempotent: true
+    auditEvent: "recipients.bulk_suppressed"
+    output:
+      ok: { type: boolean }
+      id: { type: string }
+      message: { type: string }
+
+  - id: recipients.importBatch
+    protocol: rest
+    endpoint: /v1/recipients/import
+    httpMethod: POST
+    permission: recipients:import
+    auditEvent: "recipients.import.staged"
+    output:
+      fileId: { type: string }
+      fileName: { type: string }
+      sizeBytes: { type: number }
+
+  - id: recipients.auditStream
+    protocol: navree-api
+    operationId: recipients.auditStream
+    endpoint: /api/v1/navree/recipients/audit-stream
+    httpMethod: GET
+    permission: recipients:read
+    input:
+      cursor: { type: string, required: false }
+      pageSize: { type: number, default: 3 }
+    output:
+      items: { type: array, itemEntity: RecipientAuditEvent }
+      nextCursor: { type: string }
+      hasMore: { type: boolean }
+
+  - id: recipients.mlRiskCohort
+    protocol: grpc-web
+    service: hf.recipients.v1.RiskMlService
+    rpcMethod: ScoreCohort
+    endpoint: /grpc/hf.recipients.v1.RiskMlService/ScoreCohort
+    httpMethod: POST
+    permission: recipients:read
+    output:
+      modelVersion: { type: string }
+      cohortMeanRisk: { type: string }
+      highRiskCount: { type: string }
+      predictedClickReduction: { type: string }
+      topFactor: { type: string }
+
+  - id: recipients.dataQualityBrief
+    protocol: navree-native
+    endpoint: /_navree/native/recipients-quality
+    httpMethod: GET
+    permission: recipients:read
+    output:
+      protocol: { type: string }
+      vocab: { type: number }
+      node: { type: ui-node }

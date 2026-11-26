@@ -1,0 +1,87 @@
+# ==============================================================================
+# TIER 5 — Full-Stack Vertical Module YAML (`specs/modules/activity.module.yaml`)
+# ==============================================================================
+# Connects Database tables, Backend 3-layer services, Background Jobs/Audit,
+# Domain Contract, Declarative Frontend Page, E2E Scenarios, and Visual Proof
+# into one cohesive, mechanically cross-validated vertical module definition.
+
+moduleId: "activity"
+name: "Security Activity & Ribbon Operations"
+version: "1.0.0"
+owner: "UI Forge Core Platform"
+status: "verified-poc"
+
+references:
+  protocolFile: "specs/protocol.yaml"
+  contractFile: "specs/contracts/activity.contract.yaml"
+  pageFile: "specs/pages/activity-studio.yaml"
+  migrationFile: "specs/migrations/legacy-module.migration.example.yaml"
+
+database:
+  engine: "postgresql-16-timescale"
+  tenantColumns: ["company_id", "workspace_id", "domain_id"]
+  tables:
+    - name: "activity_events"
+      primaryKey: "id"
+      softDeleteColumn: "deleted_at"
+      indexes:
+        - "idx_activity_events_tenant_created (company_id, workspace_id, domain_id, created_at DESC)"
+        - "idx_activity_events_severity (workspace_id, severity, acknowledged)"
+      columns:
+        - { name: "id", type: "uuid", nullable: false }
+        - { name: "company_id", type: "uuid", nullable: false }
+        - { name: "workspace_id", type: "uuid", nullable: false }
+        - { name: "domain_id", type: "uuid", nullable: false }
+        - { name: "actor", type: "text", nullable: false }
+        - { name: "summary", type: "text", nullable: false }
+        - { name: "detail", type: "text", nullable: true }
+        - { name: "severity", type: "activity_severity_enum", nullable: false }
+        - { name: "country_code", type: "char(2)", nullable: true }
+        - { name: "protocol", type: "varchar(32)", nullable: true }
+        - { name: "acknowledged", type: "boolean", nullable: false }
+        - { name: "acknowledged_at", type: "timestamptz", nullable: true }
+        - { name: "created_at", type: "timestamptz", nullable: false }
+        - { name: "deleted_at", type: "timestamptz", nullable: true }
+    - name: "activity_audit_log"
+      primaryKey: "id"
+      softDeleteColumn: "deleted_at"
+      indexes:
+        - "idx_activity_audit_tenant (workspace_id, event_id, created_at DESC)"
+      columns:
+        - { name: "id", type: "uuid", nullable: false }
+        - { name: "workspace_id", type: "uuid", nullable: false }
+        - { name: "event_id", type: "uuid", nullable: false }
+        - { name: "action", type: "varchar(64)", nullable: false }
+        - { name: "actor_role", type: "varchar(32)", nullable: false }
+        - { name: "trace_id", type: "varchar(64)", nullable: true }
+        - { name: "created_at", type: "timestamptz", nullable: false }
+
+backend:
+  architectureStyle: "3-layer-clean"
+  referenceImplementation:
+    repository: "packages/poc-api-server/src/modules/activity/activity.repository.ts"
+    service: "packages/poc-api-server/src/modules/activity/activity.service.ts"
+    transport: "packages/poc-api-server/src/modules/activity/activity.transport.ts"
+  productionTargetPath: "apps/api/src/modules/activity"
+  protocolsExposed: ["grpc-web", "navree-api", "navree-native"]
+  permissionsEnforced: ["activity:read", "activity:ack"]
+  invariantsEnforced: ["INV-ACT-01", "INV-ACT-02", "INV-ACT-03", "INV-ACT-04"]
+  backgroundJobs:
+    - { id: "activity.sla-digest", schedule: "0 */6 * * *", queue: "hf-activity-digest", description: "Compute 24h SLA readiness & MTTR rollups per workspace" }
+
+frontend:
+  route: "/activity-studio"
+  compositionMode: "100-percent-json-ui-node"
+  zeroHandwrittenPageCode: true
+  blocksUsed: ["UiNodeWidget", "RibbonBar", "ToggleGroup", "DropdownMenu", "ActivityFeed", "StatTile", "Gauge", "Sparkline", "MarkdownView", "QrCode", "Avatar", "Flag", "Badge", "UserText"]
+
+verification:
+  unitTestSuite: "pnpm run test:core"
+  protocolGate: "pnpm run check:protocol"
+  e2eChecks:
+    - "v5-ui-node-ribbon-grpc-navree"
+    - "v5-mobile-adaptive-ribbon"
+  visualProofScreenshots:
+    - "24-v5-ribbon-activity-json-react.png"
+    - "24-v5-ribbon-activity-json-vue.png"
+    - "25-mobile-ribbon-activity-390-react.png"

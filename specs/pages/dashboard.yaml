@@ -1,0 +1,180 @@
+id: dashboard
+route: /dashboard
+title: Executive Risk Dashboard
+subtitle: Composed from Navree-aligned Container -> Stack -> Section -> Grid::ratio([7, 5]) layout primitives unfolded from one YAML spec.
+layout: composed
+breadcrumbs:
+  - label: Analytics
+  - label: Executive Risk Dashboard
+
+headerActions:
+  - id: act-go-campaigns
+    label: Create Campaign
+    hierarchy: primary
+    kind: navigate
+    target: /phishing/campaigns
+
+layoutTree:
+  type: container
+  size: full
+  children:
+    - type: stack
+      gap: 6
+      children:
+        - type: widget
+          widgetId: exec-kpis
+        - type: section
+          title: Risk & Resilience Telemetry
+          description: Navree proportional Grid::ratio([7, 5]) — collapses cleanly to 1 column under 768px with zero inline styles.
+          gap: 4
+          children:
+            - type: grid
+              ratio: [7, 5]
+              gap: 5
+              children:
+                - type: widget
+                  widgetId: risk-trend-chart
+                - type: widget
+                  widgetId: department-risk-chart
+        - type: section
+          title: Live Simulation Stream
+          collapsible: true
+          gap: 4
+          children:
+            - type: widget
+              widgetId: recent-campaigns-table
+
+widgets:
+  - id: exec-kpis
+    type: kpi-grid
+    slot: main
+    colSpan: 12
+    loading: eager
+    skeleton: kpi-row
+    errorPolicy: isolate
+    allowFaultTest: true
+    dataSource:
+      endpoint: /v1/dashboard/kpis
+      queryKey: [dashboard, kpis]
+      staleTimeMs: 30000
+    columns: 4
+    metrics:
+      - key: humanRiskScore
+        label: Human Risk Index
+        format: score
+        deltaKey: humanRiskDelta
+        tone: good
+      - key: activeCampaigns
+        label: Active Simulations
+        format: number
+        deltaKey: activeCampaignsDelta
+        tone: neutral
+      - key: clickRate
+        label: Phish Click Rate
+        format: percent
+        deltaKey: clickRateDelta
+        tone: warn
+      - key: reportRate
+        label: ESA Report Rate
+        format: percent
+        deltaKey: reportRateDelta
+        tone: good
+
+  - id: risk-trend-chart
+    type: chart
+    title: 6-Month Click vs. Report Resilience Trend
+    subtitle: Loaded in its own lazy chunk and isolated inside an independent WidgetBoundary.
+    slot: main
+    colSpan: 7
+    loading: lazy
+    skeleton: chart
+    errorPolicy: isolate
+    allowFaultTest: true
+    chartType: line
+    heightPx: 290
+    categoryKey: month
+    dataSource:
+      endpoint: /v1/dashboard/risk-trend
+      queryKey: [dashboard, risk-trend]
+      staleTimeMs: 60000
+    series:
+      - key: clickRate
+        label: Click Rate (%)
+        color: "#ef4444"
+      - key: reportRate
+        label: Report Rate (%)
+        color: "#16a34a"
+      - key: riskScore
+        label: Risk Score
+        color: "#2563eb"
+
+  - id: department-risk-chart
+    type: chart
+    title: Department Risk Exposure
+    subtitle: Mounts on viewport visibility (onVisible) via IntersectionObserver.
+    slot: main
+    colSpan: 5
+    loading: onVisible
+    skeleton: chart
+    errorPolicy: isolate
+    allowFaultTest: true
+    chartType: bar
+    heightPx: 290
+    categoryKey: department
+    dataSource:
+      endpoint: /v1/dashboard/department-risk
+      queryKey: [dashboard, department-risk]
+      staleTimeMs: 60000
+    series:
+      - key: riskScore
+        label: Risk Score
+        color: "#d97706"
+      - key: reported
+        label: Reported (%)
+        color: "#2563eb"
+
+  - id: recent-campaigns-table
+    type: data-table
+    title: Active & Recent Simulations
+    subtitle: Modular UnifiedDataTable composed of 5 independent L3 Compounds + TanStack Table.
+    slot: main
+    colSpan: 12
+    loading: lazy
+    skeleton: table
+    errorPolicy: isolate
+    allowFaultTest: true
+    selectable: false
+    pageSize: 5
+    searchPlaceholder: Search simulations, domains, or tags...
+    dataSource:
+      endpoint: /v1/phishing/campaigns
+      queryKey: [phishing, campaigns, dashboard]
+      staleTimeMs: 30000
+    columns:
+      - id: name
+        accessorKey: name
+        header: Campaign
+        kind: link
+        linkTemplate: /phishing/campaigns/{id}
+      - id: channel
+        accessorKey: channel
+        header: Channel
+        kind: badge
+      - id: status
+        accessorKey: status
+        header: Status
+        kind: status
+      - id: clickRate
+        accessorKey: clickRate
+        header: Click Rate
+        kind: percent
+        align: end
+      - id: reportRate
+        accessorKey: reportRate
+        header: Reported
+        kind: percent
+        align: end
+      - id: launchedAt
+        accessorKey: launchedAt
+        header: Launched
+        kind: date-tz

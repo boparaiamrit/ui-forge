@@ -1,0 +1,49 @@
+# ==============================================================================
+# TIER 8 — Legacy Migration Manifest (`specs/migrations/recipients.migration.yaml`)
+# ==============================================================================
+# Concrete migration manifest mapping the real production UI Forge `recipients`
+# module (`apps/web/app/recipients/*` — 41 routes, 17 API controllers) onto
+# UI Forge v5 with zero third-party UI libraries.
+
+migrationId: mig-ui-forge-recipients-full
+module: recipients
+legacySource:
+  framework: "Next.js 16 (apps/web/app/recipients/* — 41 routes)"
+  routes:
+    - "/recipients"
+    - "/recipients/groups"
+    - "/recipients/import"
+    - "/recipients/data-quality"
+    - "/recipients/org-chart"
+    - "/recipients/audit-log"
+    - "/recipients/suppression-list"
+    - "/recipients/recycle-bin"
+    - "/recipients/integrations"
+  legacyDependenciesRemoved:
+    - "@tanstack/react-table"
+    - "@radix-ui/react-popover"
+    - "@radix-ui/react-hover-card"
+    - "@radix-ui/react-dropdown-menu"
+    - "@radix-ui/react-dialog"
+    - "d3-hierarchy"
+    - "libphonenumber-js"
+    - "country-flag-icons"
+    - "lucide-react"
+    - "recharts"
+
+targetSpec:
+  protocolFile: "specs/protocol.yaml"
+  contractFile: "specs/contracts/recipients.contract.yaml"
+  pageFile: "specs/pages/recipients.yaml"
+  targetRoute: "/recipients"
+
+parityGates:
+  - "People Directory DataTable parity: search, URL sync, saved views, column toggle, bulk suppress, CSV export, <UserText> RTL"
+  - "DropZone CSV/XLSX drag-and-drop multipart staging + InfiniteScroll keyset cursor audit stream"
+  - "gRPC-Web ML Cohort Risk Scoring + Navree Native 240-deg Data Quality Gauge & Field Coverage Meter"
+  - "Dynamic Groups nested AND/OR + NOT RuleBuilder + Reingold-Tilford Collapsible Org-Chart"
+  - "All 6 INV-REC-01..06 invariants enforced on 3-layer backend & verified in React 19 + Vue 3.5"
+
+cutoverStrategy:
+  mode: "strangler-fig-route-flag"
+  rollbackPlan: "Flip NEXT_PUBLIC_RECIPIENTS_FORGE=false to route back to legacy apps/web/app/recipients; DB schema unchanged."

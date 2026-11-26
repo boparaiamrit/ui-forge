@@ -1,0 +1,27 @@
+{
+  "name": "@ui-forge/vue-blocks",
+  "version": "2.0.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./atoms/*": "./src/l1-atoms/*.vue",
+    "./molecules/*": "./src/l2-molecules/*.vue",
+    "./compounds/*": "./src/l3-compounds/*.vue",
+    "./widgets/*": "./src/l4-widgets/*.vue",
+    "./layouts/*": "./src/l5-layouts/*.vue"
+  },
+  "dependencies": {
+    "@ui-forge/contracts": "workspace:*",
+    "@tanstack/vue-query": "^5.108.4",
+    "node-editor": "workspace:*"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/boparaiamrit/ui-forge.git"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "name": "node-editor",
+  "version": "1.0.0",
+  "description": "NodeEditor - a Froala-class WYSIWYG editor. Vendored build artifact (source of truth: github.com/boparaiamrit/ui-forge). Re-sync dist/react/package.json after any source change.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/nodeeditor.cjs",
+  "module": "./dist/nodeeditor.esm.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/nodeeditor.js",
+  "jsdelivr": "./dist/nodeeditor.js",
+  "style": "./dist/nodeeditor.css",
+  "sideEffects": true,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/nodeeditor.esm.js",
+      "require": "./dist/nodeeditor.cjs",
+      "default": "./dist/nodeeditor.esm.js"
+    },
+    "./react": {
+      "import": "./dist/react.esm.js",
+      "require": "./dist/react.cjs",
+      "default": "./dist/react.esm.js"
+    },
+    "./css": "./dist/nodeeditor.css"
+  },
+  "keywords": [
+    "wysiwyg",
+    "editor",
+    "rich-text-editor",
+    "contenteditable",
+    "html-editor",
+    "react",
+    "zero-dependencies"
+  ],
+  "peerDependencies": {
+    "react": ">=17"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
+}

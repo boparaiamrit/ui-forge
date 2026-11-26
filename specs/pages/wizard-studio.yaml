@@ -1,0 +1,381 @@
+id: wizard-studio
+route: /studio
+title: Wizard & Email Studio
+subtitle: Proves TabbedLayout, multi-step WizardWidget, real NodeEditor EditorWidget, Boolean FilterRuleBuilder, Template GalleryWidget, and Edit-Mode Controls Form — all compiled from YAML.
+layout: tabbed
+breadcrumbs:
+  - label: Operations
+  - label: Wizard & Email Studio
+
+tabs:
+  - id: tab-wizard
+    label: Campaign Launch Wizard
+    badge: "2 Steps"
+  - id: tab-studio
+    label: Email Lure Studio
+    badge: NodeEditor
+  - id: tab-rules
+    label: Audience Rule Builder
+    badge: AND/OR
+  - id: tab-gallery
+    label: Template Library
+    badge: Gallery
+  - id: tab-controls
+    label: Workspace Controls
+    badge: Edit Prefill
+  - id: tab-kanban
+    label: Scenario Board
+    badge: Kanban WIP
+  - id: tab-flow
+    label: Playbook Flow
+    badge: SVG DAG
+  - id: tab-telemetry
+    label: Telemetry Deck
+    badge: Zero-Dep Viz
+
+widgets:
+  - id: campaign-launch-wizard
+    type: wizard
+    title: Guided Simulation Launch Wizard
+    slot: main
+    tabId: tab-wizard
+    loading: lazy
+    skeleton: wizard
+    errorPolicy: isolate
+    allowFaultTest: true
+    permission: phishing:write
+    submitLabel: Complete & Launch
+    mutation:
+      endpoint: /v1/phishing/campaigns
+      method: POST
+      invalidateKeys:
+        - [phishing, campaigns]
+        - [phishing, kpis]
+    steps:
+      - id: step-basics
+        title: Step 1 · Identity & Channel
+        section:
+          id: wiz-sec-1
+          title: Simulation Identity
+          columns: 2
+          fields:
+            - name: name
+              label: Wizard Campaign Name
+              control: text
+              placeholder: e.g. Q1 Guided Simulation
+              required: true
+              colSpan: 2
+            - name: channel
+              label: Channel
+              control: radio
+              required: true
+              defaultValue: email
+              colSpan: 2
+              options:
+                - value: email
+                  label: Email
+                  description: Standard phishing lure
+                - value: vishing
+                  label: Vishing
+                  description: LiveKit AI voice simulation
+            - name: voiceScript
+              label: Voice Pretext Script
+              control: textarea
+              required: true
+              colSpan: 2
+              showWhen:
+                field: channel
+                equals: vishing
+      - id: step-audience
+        title: Step 2 · Audience & Launch
+        section:
+          id: wiz-sec-2
+          title: Delivery & Targeting
+          columns: 2
+          fields:
+            - name: sendingDomain
+              label: Sending Domain
+              control: remote-combobox
+              required: true
+              defaultValue: auth-notice.uiforge-sim.ae
+              remoteSource:
+                endpoint: /v1/simulation-domains
+                queryKey: simulation-domains
+                pageSize: 5
+            - name: targetGroup
+              label: Target Group
+              control: remote-combobox
+              required: true
+              defaultValue: grp-finance
+              remoteSource:
+                endpoint: /v1/recipient-groups
+                queryKey: recipient-groups
+                pageSize: 4
+            - name: tags
+              label: Tags
+              control: tags
+              defaultValue: [wizard]
+              colSpan: 2
+
+  - id: email-lure-studio
+    type: editor
+    title: Sandboxed Email Lure Studio (Real NodeEditor)
+    subtitle: Powered by vendored Froala-class NodeEditor with live OWASP security profiles, HTML source mode, and sandboxed Desktop/Mobile preview.
+    slot: main
+    tabId: tab-studio
+    loading: lazy
+    skeleton: editor
+    errorPolicy: isolate
+    allowFaultTest: true
+    permission: studio:write
+    defaultProfile: email
+    allowSourceMode: true
+    allowPreview: true
+    allowProfileSwitch: true
+    submitLabel: Save Lure Template
+    initialContent: '<h2>Action Required: Verify Your Corporate MFA Device</h2><p>Hello <strong>{{first_name}}</strong>, an unrecognised sign-in was attempted on your account. Please review activity immediately.</p><p><a href="https://example.invalid/verify">Review Sign-In Activity</a></p>'
+    mutation:
+      endpoint: /v1/studio/lure
+      method: POST
+      invalidateKeys:
+        - [studio, templates]
+
+  - id: audience-rule-builder
+    type: rule-builder
+    title: Dynamic Audience Segmentation Rules
+    subtitle: Nested AND/OR + Include/Exclude boolean tree compiled from pure L0 filter-tree AST.
+    slot: main
+    tabId: tab-rules
+    loading: lazy
+    skeleton: rule-builder
+    errorPolicy: isolate
+    allowFaultTest: true
+    permission: recipients:write
+    submitLabel: Save Dynamic Group Rules
+    fields:
+      - id: department
+        label: Department
+        type: enum
+        options:
+          - value: Finance
+            label: Finance
+          - value: Engineering
+            label: Engineering
+          - value: Operations
+            label: Operations
+          - value: Leadership
+            label: Leadership
+      - id: riskScore
+        label: Risk Score
+        type: number
+      - id: status
+        label: Recipient Status
+        type: enum
+        options:
+          - value: active
+            label: Active
+          - value: onboarding
+            label: Onboarding
+          - value: suppressed
+            label: Suppressed
+      - id: lastTrainedAt
+        label: Last Trained Date
+        type: date
+    mutation:
+      endpoint: /v1/studio/rules
+      method: POST
+
+  - id: template-gallery
+    type: gallery
+    title: Shared Simulation Template Library
+    subtitle: Card grid with search, ModalDialog sandboxed preview, and Accordion governance policies.
+    slot: main
+    tabId: tab-gallery
+    loading: lazy
+    skeleton: gallery
+    errorPolicy: isolate
+    allowFaultTest: true
+    columns: 3
+    searchPlaceholder: Search phishing templates...
+    titleKey: title
+    subtitleKey: category
+    badgeKey: badge
+    metaKey: risk
+    previewHtmlKey: previewHtml
+    dataSource:
+      endpoint: /v1/studio/templates
+      queryKey: [studio, templates]
+      staleTimeMs: 30000
+
+  - id: workspace-controls-form
+    type: form
+    title: Workspace Security & Delivery Controls (Edit-Mode Prefill)
+    subtitle: Hydrated from GET /v1/studio/settings via FormWidget.initialDataSource — proves DatePicker, TimePicker, ColorPicker, Slider, InputOtp, PasswordInput, and SearchableMultiSelect.
+    slot: main
+    tabId: tab-controls
+    loading: lazy
+    skeleton: form
+    errorPolicy: isolate
+    allowFaultTest: true
+    permission: studio:write
+    submitLabel: Save Controls
+    cancelLabel: Reset
+    initialDataSource:
+      endpoint: /v1/studio/settings
+      queryKey: [studio, settings]
+      staleTimeMs: 20000
+    mutation:
+      endpoint: /v1/studio/settings
+      method: PATCH
+      invalidateKeys:
+        - [studio, settings]
+    sections:
+      - id: sec-brand-schedule
+        title: Branding, Schedule & Retention
+        columns: 2
+        fields:
+          - name: brandName
+            label: Portal Brand Name
+            control: text
+            required: true
+          - name: brandAccent
+            label: Portal Accent Color
+            control: color
+          - name: contactPhone
+            label: SOC Escalation Phone (E.164 + Inline SVG Flag)
+            control: phone
+            colSpan: 2
+          - name: reviewDate
+            label: Next Audit Review Date
+            control: date-picker
+          - name: sendWindowStart
+            label: Quiet Window End Time
+            control: time-picker
+          - name: retentionDays
+            label: Event Retention Window (Days)
+            control: slider
+            min: 30
+            max: 365
+            step: 15
+            colSpan: 2
+      - id: sec-security-channels
+        title: Security Verification & Alert Channels
+        columns: 2
+        fields:
+          - name: mfaVerificationCode
+            label: Admin Verification OTP (6 Digits)
+            control: otp
+            otpLength: 6
+          - name: adminSecret
+            label: Webhook Signing Secret
+            control: password
+          - name: notifyChannels
+            label: Incident Notification Channels
+            control: multi-combobox
+            colSpan: 2
+            options:
+              - value: email
+                label: Email Digest
+                badge: Core
+              - value: teams
+                label: Microsoft Teams
+                badge: Bot
+              - value: slack
+                label: Slack Security Channel
+                badge: Webhook
+              - value: siem
+                label: SIEM Syslog Forwarder
+                badge: SOC
+
+  - id: scenario-kanban-board
+    type: kanban
+    title: Simulation Scenario Workflow Board
+    subtitle: Zero-dependency SortableBoard with HTML5 drag-and-drop, keyboard arrow moves, and server-enforced HTTP 409 WIP limit rollback.
+    slot: main
+    tabId: tab-kanban
+    loading: lazy
+    skeleton: kanban
+    errorPolicy: isolate
+    allowFaultTest: true
+    permission: studio:write
+    moveEndpoint: /v1/studio/kanban/move
+    dataSource:
+      endpoint: /v1/studio/kanban
+      queryKey: [studio, kanban]
+      staleTimeMs: 15000
+
+  - id: automation-playbook-flow
+    type: flow
+    title: Automated Phish-Click Coaching Playbook
+    subtitle: Zero-dependency pure SVG cubic-bezier DAG canvas with pointer-draggable nodes and live inspector (replaces xyflow/vue-flow).
+    slot: main
+    tabId: tab-flow
+    loading: lazy
+    skeleton: flow
+    errorPolicy: isolate
+    allowFaultTest: true
+    nodes:
+      - id: n-trigger
+        label: Phish Link Clicked
+        kind: trigger
+        subtitle: Lander tracking event
+        x: 24
+        y: 112
+      - id: n-check
+        label: Submitted Creds?
+        kind: condition
+        subtitle: Severity branch
+        x: 310
+        y: 112
+      - id: n-jit
+        label: Instant JIT Coach
+        kind: action
+        subtitle: Launch micro-module
+        x: 636
+        y: 32
+      - id: n-delay
+        label: Wait 24 Hours
+        kind: delay
+        subtitle: Follow-up cadence
+        x: 636
+        y: 188
+      - id: n-soc
+        label: Notify SOC & Manager
+        kind: action
+        subtitle: Escalate repeat click
+        x: 924
+        y: 112
+    edges:
+      - id: e-1
+        from: n-trigger
+        to: n-check
+        label: Event
+      - id: e-2
+        from: n-check
+        to: n-jit
+        label: "Yes (Critical)"
+      - id: e-3
+        from: n-check
+        to: n-delay
+        label: "No (Click Only)"
+      - id: e-4
+        from: n-jit
+        to: n-soc
+      - id: e-5
+        from: n-delay
+        to: n-soc
+
+  - id: resilience-telemetry-deck
+    type: telemetry
+    title: Executive Zero-Dep Telemetry Deck
+    subtitle: Pure inline SVG Gauge, Sparkline, Segmented Meter, Inline SVG Country Flags, 28-Day CalendarHeatmap, and Live Timeline.
+    slot: main
+    tabId: tab-telemetry
+    loading: lazy
+    skeleton: telemetry
+    errorPolicy: isolate
+    allowFaultTest: true
+    dataSource:
+      endpoint: /v1/studio/telemetry
+      queryKey: [studio, telemetry]
+      staleTimeMs: 20000

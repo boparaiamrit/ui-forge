@@ -1,0 +1,36 @@
+{
+  "name": "@ui-forge/forge-root",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UI Forge Dual-Target (React 19 + Vue 3.5) Spec-Driven Building-Block UI Framework",
+  "packageManager": "pnpm@11.9.0",
+  "scripts": {
+    "compile": "pnpm --filter @ui-forge/spec-compiler run compile -- --target all",
+    "compile:react": "pnpm --filter @ui-forge/spec-compiler run compile -- --target react",
+    "compile:vue": "pnpm --filter @ui-forge/spec-compiler run compile -- --target vue",
+    "check:protocol": "pnpm --filter @ui-forge/spec-compiler run check:protocol",
+    "check:matrix": "pnpm --filter @ui-forge/dependency-gate run check",
+    "check:rules": "tsx packages/spec-compiler/src/verify-rules.ts",
+    "test:core": "tsx packages/contracts/tests/transcript.test.ts",
+    "typecheck:react": "pnpm --filter @ui-forge/react-app run typecheck",
+    "typecheck:vue": "pnpm --filter @ui-forge/vue-app run typecheck",
+    "typecheck": "pnpm run typecheck:react && pnpm run typecheck:vue",
+    "build:react": "pnpm --filter @ui-forge/react-app run build",
+    "build:vue": "pnpm --filter @ui-forge/vue-app run build",
+    "build": "pnpm run check:protocol && pnpm run compile && pnpm run check:matrix && pnpm run build:react && pnpm run build:vue",
+    "dev:api": "pnpm --filter @ui-forge/poc-api-server run start",
+    "dev:react": "pnpm --filter @ui-forge/react-app run dev",
+    "dev:vue": "pnpm --filter @ui-forge/vue-app run dev",
+    "verify": "pnpm run check:protocol && pnpm run compile && pnpm run check:rules && pnpm run check:matrix && pnpm run typecheck && pnpm run build:react && pnpm run build:vue",
+    "validate:poc": "tsx scripts/validate-poc.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/boparaiamrit/ui-forge.git"
+  }
+}

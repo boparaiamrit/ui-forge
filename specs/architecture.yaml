@@ -1,0 +1,140 @@
+# ==============================================================================
+# TIER 2 — Full-Stack Layered Architecture & DAG YAML (`specs/architecture.yaml`)
+# ==============================================================================
+# Declares the exact Frontend L0-L6 acyclic dependency graph, Backend 3-layer
+# separation of concerns, multi-protocol gateways, and mechanical quality gates.
+
+architectureVersion: "5.0.0"
+dualTargetParity:
+  enabled: true
+  targets: ["react-19", "vue-3.5"]
+  sharedCorePackage: "@ui-forge/contracts"
+  compilerPackage: "@ui-forge/spec-compiler"
+  dependencyGatePackage: "@ui-forge/dependency-gate"
+
+frontendLayers:
+  - id: L0
+    name: "Pure Contracts & Math/Protocol Engines"
+    path: "packages/contracts/src"
+    allowedImports: ["L0"]
+    forbidSiblingImports: false
+    maxLinesPerFile: 520
+    responsibilities:
+      - "Semantic CSS tokens, WCAG theme engine, wall-clock TZ dates, floating positioning"
+      - "Pure SVG chart/map/QR/waveform/org-tree/flow/kanban geometry engines"
+      - "Multi-protocol transport (REST, gRPC-Web, Navree API, Navree Native, SSE)"
+      - "Universal UiNode v5 schema, protocol-first validators, lossless downgrade"
+  - id: L1
+    name: "Atoms"
+    path: "packages/{react,vue}-blocks/src/l1-atoms"
+    allowedImports: ["L0"]
+    forbidSiblingImports: true
+    maxLinesPerFile: 160
+    responsibilities:
+      - "Indivisible UI primitives (Button, Badge, Avatar, Flag, QrCode, Sparkline, Meter, UserText)"
+  - id: L2
+    name: "Molecules"
+    path: "packages/{react,vue}-blocks/src/l2-molecules"
+    allowedImports: ["L0", "L1"]
+    forbidSiblingImports: true
+    maxLinesPerFile: 260
+    responsibilities:
+      - "Focused controls & overlays (Gauge, CalendarHeatmap, Combobox, DateRangePicker, DropdownMenu, ToggleGroup, ModalDialog, MarkdownView, RichTextEditor)"
+  - id: L3
+    name: "Compounds"
+    path: "packages/{react,vue}-blocks/src/l3-compounds"
+    allowedImports: ["L0", "L1", "L2"]
+    forbidSiblingImports: true
+    maxLinesPerFile: 320
+    responsibilities:
+      - "Pure presentation sections (ChartCanvas, WorldMapCanvas, RibbonBar, ActivityFeed, TableBody, FlowCanvas, OrgChartCanvas, SortableBoard, DrawerShell)"
+  - id: L4
+    name: "Widgets"
+    path: "packages/{react,vue}-blocks/src/l4-widgets"
+    allowedImports: ["L0", "L1", "L2", "L3"]
+    forbidSiblingImports: true
+    maxLinesPerFile: 350
+    responsibilities:
+      - "Fault-isolated, lazy-loadable domain units & universal UiNodeWidget backed by TanStack Query"
+  - id: L5
+    name: "Layouts"
+    path: "packages/{react,vue}-blocks/src/l5-layouts"
+    allowedImports: ["L0", "L1", "L2", "L3"]
+    forbidSiblingImports: true
+    maxLinesPerFile: 260
+    responsibilities:
+      - "Navree layout grammar (Stack, Row, Grid cols/fit/ratio, SplitPane, TabbedLayout, AppShellLayout)"
+  - id: L6
+    name: "Declarative Specs"
+    path: "specs/**/*.yaml"
+    allowedImports: ["L0", "L4", "L5"]
+    forbidSiblingImports: false
+    maxLinesPerFile: 450
+    responsibilities:
+      - "8-tier Multi-YAML specs compiled AOT into zero-boilerplate React 19 & Vue 3.5 routes"
+
+backendLayers:
+  - id: transport
+    name: "Transport Adapter Layer"
+    allowedDependencies: ["service", "contracts"]
+    forbidBusinessLogic: true
+    responsibilities:
+      - "Extract wire headers (Authorization, x-workspace-id, x-role-profile, x-idempotency-key, x-trace-id)"
+      - "Route REST (/v1/*), gRPC-Web (/grpc/*), Navree API (/api/v1/navree/*), Navree Native (/_navree/native/*), SSE"
+      - "Map ServiceError into HTTP status + fieldErrors or grpc-status header per specs/protocol.yaml"
+  - id: service
+    name: "Business & Logical Service Layer"
+    allowedDependencies: ["repository", "contracts"]
+    forbidBusinessLogic: false
+    responsibilities:
+      - "Enforce tenant isolation (companyId + workspaceId + domainId) on every read/write"
+      - "Enforce authoritative server-side RBAC matching specs/contracts/*.contract.yaml"
+      - "Enforce every named INV-* business invariant, idempotency, transactional audit trail, and UiNode safety"
+  - id: repository
+    name: "Repository / Persistence Layer"
+    allowedDependencies: ["contracts"]
+    forbidBusinessLogic: true
+    responsibilities:
+      - "Parameterized Drizzle/SQLx tenant-scoped queries with mandatory isNull(deletedAt)"
+      - "Atomic transactions combining entity mutation + immutable audit event writes"
+
+runtimeTopology:
+  services:
+    - { id: web-spa, runtime: "Vite 8 + React 19 / Vue 3.5", role: "Static SPA bundle behind nginx/CDN" }
+    - { id: api-core, runtime: "NestJS / Node (PoC: poc-api-server)", role: "REST + SSE + Business/Logical Services" }
+    - { id: grpc-gateway, runtime: "Envoy / ConnectRPC / Tonic-Web", role: "gRPC-Web -> gRPC HTTP/2 bridge" }
+    - { id: navree-gateway, runtime: "Navree Rust Axum + OpenAPI 3.1", role: "navree-api + server-authored navree-native UiNode" }
+    - { id: worker-queue, runtime: "BullMQ + Redis", role: "Async campaign dispatch, coaching, digests" }
+    - { id: primary-db, runtime: "PostgreSQL 16 + TimescaleDB", role: "Tenant-scoped OLTP + time-series telemetry" }
+
+antiShortcutBans:
+  - "No raw fetch() inside L1-L5 components"
+  - "No raw <select>, <textarea> (outside L1 Textarea), or <input type=date>"
+  - "No ?? [] or ?? {} silent data masking in L1-L5"
+  - "No dangerouslySetInnerHTML / v-html outside L1 Icon, Flag, or sandboxed HtmlPreviewFrame"
+  - "No h-screen / max-h-[*vh] (always use h-dvh / dvh)"
+  - "No non-portaled absolute overlays inside scrollable tables or cards"
+
+backendVsFrontendBoundary:
+  alwaysBackend:
+    - "Authentication, JWT/session validation, and authoritative server-side RBAC/CASL"
+    - "Multi-tenant scoping (companyId, workspaceId, domainId) — NEVER read workspaceId from request body"
+    - "Business invariants (INV-*), duplicate checks, manager hierarchy cycle checks, money/ledger math, ML scoring"
+    - "Server-derived fields (manager emails, audit actors, UTC timestamps, risk scores)"
+    - "Filtering, sorting, full-text search, and keyset/offset pagination over > 100 rows"
+    - "Adversarial input ceilings (64KB JSON cap, depth<=16, prototype-pollution & script rejection)"
+    - "Immutable audit trail writes inside the same database transaction as state mutations"
+  alwaysFrontend:
+    - "Responsive layout grammar (Navree Stack/Row/Grid/Split/Adaptive) & 390px mobile adaptation"
+    - "Local form draft state, instant format hints, and inline server 400 fieldErrors rendering"
+    - "Optimistic UI feedback with strict server-conflict (409) rollback"
+    - "Accessibility (WAI-ARIA, keyboard roving focus, focus-trap/return, <UserText> <bdi> RTL)"
+    - "Lazy chunk splitting (loading: lazy / onVisible) and TanStack workspace-keyed cache hydration"
+
+backendSrpRoles:
+  - { role: "Transport Adapter", filePattern: "*.transport.ts / *.controller.ts", responsibility: "Parse headers/DTOs, invoke Service, map DomainError -> HTTP/grpc-status; ZERO business logic" }
+  - { role: "Policy & Input Guard", filePattern: "input-security.ts / *.policy.ts", responsibility: "Payload ceilings, prototype-pollution/XSS checks, server RBAC & record-level ability guards" }
+  - { role: "Business Service", filePattern: "*.service.ts", responsibility: "Pure transport-agnostic domain rules, INV-* invariants, idempotency, transactional orchestration" }
+  - { role: "Repository", filePattern: "*.repository.ts", responsibility: "Parameterized tenant-scoped DB queries with mandatory isNull(deletedAt) & atomic audit writes" }
+  - { role: "Worker Processor", filePattern: "*.processor.ts / *.worker.ts", responsibility: "Idempotent BullMQ/cron execution with explicit workspace scoping (bypasses HTTP guards)" }
+  - { role: "Cross-Module Facade", filePattern: "*.facade.ts / *.adapter.ts", responsibility: "Narrow public read/action port exposed to higher-tier modules without leaking private DB tables" }

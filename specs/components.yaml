@@ -1,0 +1,264 @@
+# ==============================================================================
+# TIER 4 — Design System & Component Catalog YAML (`specs/components.yaml`)
+# ==============================================================================
+# Canonical specification for semantic tokens, visual quality contracts,
+# minimum reuse dimensions, responsive behavior, WAI-ARIA patterns, and
+# UiNode v5 JSON bindings across our 111 mirrored zero-dependency blocks.
+# Every listed component is mechanically verified against `COMPONENT_MATRIX`.
+
+catalogVersion: "5.0.0"
+totalMirroredBlocks: 116
+
+designTokens:
+  cssSource: "packages/contracts/src/tokens.css"
+  themeEngine: "packages/contracts/src/theme.ts"
+  presets: ["hf-cobalt", "navree-emerald", "slate-enterprise", "amber-soc", "crimson-redteam", "violet-ai"]
+  requiredSemanticVars:
+    - "--hf-primary"
+    - "--hf-surface"
+    - "--hf-surface-muted"
+    - "--hf-foreground"
+    - "--hf-muted-foreground"
+    - "--hf-border"
+    - "--hf-success"
+    - "--hf-warning"
+    - "--hf-destructive"
+
+components:
+  # --- L1 ATOMS (Visual & Primitive Contracts) ---
+  - name: Sparkline
+    layer: L1
+    uiNodeKind: "sparkline"
+    minHeightPx: 32
+    responsiveContract: "Supports fixed inline size or responsive w-full h-12 inside KPI cards"
+    a11yPattern: "role=img with descriptive aria-label"
+    visualQualityRules:
+      - "Smooth monotone cubic Bézier path (never jagged straight segments)"
+      - "Vertical SVG linearGradient fill fading to transparent"
+      - "Crisp double-ring white-bordered endpoint beacon with soft outer halo"
+
+  - name: Meter
+    layer: L1
+    uiNodeKind: "meter"
+    minHeightPx: 44
+    responsiveContract: "Full width pill-segmented bar with wrapping pill legend"
+    a11yPattern: "role=img with segment breakdown titles"
+    visualQualityRules:
+      - "Segmented pill track with gap-1 separation and rounded outer caps"
+      - "Tabular percentage legend chips with matching semantic swatch dots"
+
+  - name: QrCode
+    layer: L1
+    uiNodeKind: "qr"
+    minHeightPx: 140
+    responsiveContract: "Crisp crispEdges SVG with quiet-zone=4 modules on white backing"
+    a11yPattern: "role=img with encoded URL aria-label"
+    visualQualityRules:
+      - "Pure ISO/IEC 18004 Byte-Mode + GF(256) Reed-Solomon v1-v6"
+      - "Zero third-party qrcode package"
+
+  - name: Flag
+    layer: L1
+    uiNodeKind: "flag"
+    minHeightPx: 16
+    responsiveContract: "Crisp 4:3 inline SVG across xs/sm/md sizes"
+    a11yPattern: "aria-hidden when decorative, role=img with country name otherwise"
+    visualQualityRules:
+      - "Inline vector paths (no external flag PNGs or emoji OS drift)"
+
+  - name: UserText
+    layer: L1
+    uiNodeKind: "user-text"
+    minHeightPx: 16
+    responsiveContract: "Isolates LTR emails/names cleanly inside Arabic RTL layouts"
+    a11yPattern: "<bdi dir='auto'> bidirectional isolation"
+    visualQualityRules:
+      - "Mandatory on every user-authored string marked userText: true in contracts"
+
+  # --- L2 MOLECULES (Precision Instruments, Controls & Portaled Overlays) ---
+  - name: Gauge
+    layer: L2
+    uiNodeKind: "gauge"
+    minHeightPx: 168
+    responsiveContract: "Centered 240-degree precision radial dial (204x156 SVG) fitting narrow cards and mobile"
+    a11yPattern: "role=img with label, numeric value, and unit"
+    visualQualityRules:
+      - "250-degree swept radial arc with dashed outer bezel and 21 inner precision scale ticks (major every 25%)"
+      - "Linear gradient active arc + translucent glow halo"
+      - "Double-ring endpoint thumb centered EXACTLY on the arc tip (never floating inside white space)"
+      - "Integrated center numeric readout with inline % or clean sub-unit + min/max end scale labels"
+
+  - name: CalendarHeatmap
+    layer: L2
+    minHeightPx: 170
+    responsiveContract: "7-column Mon-Sun grid with interactive hover pill and Less..More legend"
+    a11yPattern: "role=grid with per-day focusable buttons and event counts"
+    visualQualityRules:
+      - "Weekday headers (Mon-Sun), rounded-md cells, 5-level intensity ramp, and Less..More footer legend"
+
+  - name: ToggleGroup
+    layer: L2
+    uiNodeKind: "ribbon"
+    minHeightPx: 32
+    responsiveContract: "Single-row segmented pill container with shrink-0 buttons"
+    a11yPattern: "role=group with aria-pressed state per option"
+    visualQualityRules:
+      - "Elevated active segment surface with crisp focus ring and tabular spacing"
+
+  - name: Alert
+    layer: L2
+    uiNodeKind: "alert"
+    minHeightPx: 48
+    responsiveContract: "Full-width semantic callout with icon, title, description, optional dismiss"
+    a11yPattern: "role=alert (warn/danger) or role=status (neutral/primary/good)"
+    visualQualityRules:
+      - "L0 hf-animate-in smooth fade entry honoring prefers-reduced-motion"
+
+  - name: Popover
+    layer: L2
+    uiNodeKind: "popover"
+    minHeightPx: 32
+    responsiveContract: "Portaled/Teleported interactive dialog positioned via L0 computeFloatingPosition()"
+    a11yPattern: "aria-expanded + aria-haspopup=dialog + Escape close + trigger focus-return"
+    visualQualityRules:
+      - "L0 hf-animate-scale-in entrance; clamps inside [8px, viewport-8px]"
+
+  - name: HoverCard
+    layer: L2
+    uiNodeKind: "hover-card"
+    minHeightPx: 32
+    responsiveContract: "Portaled rich preview card with hover/focus debounce and click toggle fallback"
+    a11yPattern: "Keyboard focusable trigger + role=tooltip floating CardSurface"
+    visualQualityRules:
+      - "L0 hf-animate-scale-in entrance; never clipped by overflow-auto ancestors"
+
+  - name: DropZone
+    layer: L2
+    uiNodeKind: "drop-zone"
+    minHeightPx: 132
+    responsiveContract: "Animated multi-file drag-and-drop upload zone + keyboard browse fallback"
+    a11yPattern: "role=region + sr-only native file input + role=alert MIME/size errors"
+    visualQualityRules:
+      - "hf-drop-active animated focus ring on dragover; multipart FormData upload + ProgressBar + staged file list"
+
+  - name: InfiniteScroll
+    layer: L2
+    uiNodeKind: "infinite-feed"
+    minHeightPx: 220
+    responsiveContract: "Custom hf-scroll-area viewport + IntersectionObserver keyset cursor sentinel"
+    a11yPattern: "Accessible Load more button fallback alongside automatic scroll-bottom trigger"
+    visualQualityRules:
+      - "O(1) keyset cursor pagination (never OFFSET scans on large directories)"
+
+  - name: ToastHost
+    layer: L2
+    minHeightPx: 44
+    responsiveContract: "Fixed bottom-end live notification stack with dismiss controls"
+    a11yPattern: "aria-live=polite toast queue driven by L0 emitToast()"
+    visualQualityRules:
+      - "hf-animate-toast-in entry animation honoring prefers-reduced-motion"
+
+  - name: CommandPalette
+    layer: L3
+    minHeightPx: 320
+    responsiveContract: "Global Ctrl+K searchable action & route launcher inside portaled ModalDialog"
+    a11yPattern: "Keyboard ArrowUp/ArrowDown/Enter/Escape navigation + L1 Kbd shortcut chips"
+    visualQualityRules:
+      - "Zero cmdk dependency; instant fuzzy filter across routes and commands"
+
+  - name: DropdownMenu
+    layer: L2
+    minHeightPx: 32
+    responsiveContract: "Portaled/Teleported to document.body, flipped & clamped within [8px, viewport-8px]"
+    a11yPattern: "WAI-ARIA Menu Button with Escape close and focus-return"
+    visualQualityRules:
+      - "Positioned via L0 computeFloatingPosition(); never clipped by table overflow"
+
+  - name: DateRangePicker
+    layer: L2
+    minHeightPx: 36
+    responsiveContract: "Portaled calendar popover clamping inside 390px mobile viewports"
+    a11yPattern: "role=grid calendar with 7 quick presets and workspace timeZone"
+    visualQualityRules:
+      - "Folds Arabic-Indic and Devanagari digits cleanly via L0 dates.ts"
+
+  - name: RichTextEditor
+    layer: L2
+    minHeightPx: 180
+    responsiveContract: "clamp(180px, 32dvh, heightPx) with flex-wrap toolbar and 0px overflow at 390px"
+    a11yPattern: "Keyboard-accessible vendored NodeEditor with OWASP profile switcher"
+    visualQualityRules:
+      - "Zero external TipTap/ProseMirror dependency; preview always sandboxed in iframe[sandbox='']"
+
+  - name: MarkdownView
+    layer: L2
+    uiNodeKind: "markdown"
+    minHeightPx: 32
+    responsiveContract: "Responsive tables (overflow-x-auto) with inline bold/code/links inside cells"
+    a11yPattern: "Semantic headings, lists, blockquotes, and tables"
+    visualQualityRules:
+      - "Pure AST renderer; blocks javascript:/data: URLs; zero raw HTML injection"
+
+  # --- L3 COMPOUNDS (Data Viz, Ribbon, Activity, Tables, Maps) ---
+  - name: ChartCanvas
+    layer: L3
+    minHeightPx: 200
+    responsiveContract: "Pure SVG viewBox with keyboard ArrowLeft/ArrowRight inspection & Data Table toggle"
+    a11yPattern: "role=img tabindex=0 with accessible Data Table fallback toggle"
+    visualQualityRules:
+      - "Smooth monotone cubic Bézier lines with soft vertical linearGradient area wash"
+      - "Rounded top bar caps with subtle vertical sheen"
+      - "Anti-bowtie funnel geometry: monotonic taper with rounded corners and dashed divider for non-monotonic side outcomes"
+
+  - name: WorldMapCanvas
+    layer: L3
+    minHeightPx: 220
+    responsiveContract: "175-country Natural Earth 110m CC0 SVG globe + Data Table toggle; strictly lazy chunk"
+    a11yPattern: "Focusable country polygons with keyboard selection & Flag callout"
+    visualQualityRules:
+      - "Public Domain Natural Earth 110m vector atlas; r=10px hit halos on small states (AE/SG)"
+
+  - name: RibbonBar
+    layer: L3
+    uiNodeKind: "ribbon"
+    minHeightPx: 88
+    responsiveContract: "Single-row horizontal-scroll tabs + grouped command strip with 0px mobile overflow"
+    a11yPattern: "WAI-ARIA tablist + RBAC permission gating + closed UiAction dispatch"
+    visualQualityRules:
+      - "Labeled uppercase group dividers supporting buttons, ToggleGroup, portaled DropdownMenu, and badges"
+
+  - name: ActivityFeed
+    layer: L3
+    uiNodeKind: "activity-feed"
+    minHeightPx: 240
+    responsiveContract: "Wrapping feed rows with Avatar, <UserText>, Flag, severity Badge, protocol chip, and Ack button"
+    a11yPattern: "Semantic <article> list with accessible EmptyState fallback"
+    visualQualityRules:
+      - "Preserves min-h 240px floor whether populated or empty"
+
+  - name: TableBody
+    layer: L3
+    minHeightPx: 260
+    responsiveContract: "Horizontal scroll container with opaque sticky header and portaled row actions"
+    a11yPattern: "Sortable column headers, row checkboxes, and keyboard-accessible actions"
+    visualQualityRules:
+      - "min-h 260px prevents violent layout collapse on 0-row filters; opaque bg-surface-muted sticky thead"
+
+  # --- L4 WIDGETS & L5 LAYOUTS ---
+  - name: UiNodeWidget
+    layer: L4
+    uiNodeKind: "region"
+    minHeightPx: 120
+    responsiveContract: "Recursive interpreter for all 29 closed UiNode kinds + Adaptive compact/wide trees"
+    a11yPattern: "Isolated inside WidgetBoundary with Skeleton loading & ErrorCard retry"
+    visualQualityRules:
+      - "Parallel TanStack useQueries across REST, gRPC-Web, Navree API, and server-authored Navree Native"
+      - "Lossless Unknown -> alt downgrade; zero inline JS or raw HTML"
+
+  - name: SplitPane
+    layer: L5
+    minHeightPx: 240
+    responsiveContract: "Desktop-only horizontal flex-basis (>=1024px); clean vertical stack on mobile"
+    a11yPattern: "WAI-ARIA separator with ArrowLeft/ArrowRight keyboard resizing and collapse toggle"
+    visualQualityRules:
+      - "Persists split ratio safely without crushing mobile viewports"

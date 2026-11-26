@@ -1,0 +1,73 @@
+# ==============================================================================
+# UI Forge v5 — Master Protocol Contract (UPDATE THIS FILE FIRST!)
+# ==============================================================================
+# LAW: Whenever ANY transport header, auth flow, error envelope, gRPC status map,
+# pagination envelope, or UiNode vocabulary changes, update THIS file FIRST,
+# bump protocolVersion/vocabVersion, and run `pnpm run check:protocol` BEFORE
+# editing backend services or frontend specs.
+
+protocolVersion: "5.0.0"
+uiVocabVersion: 5
+compatPolicy: "additive-within-major-downgrade-via-alt"
+
+headers:
+  auth: "Authorization"
+  tenantWorkspace: "x-workspace-id"
+  roleProfile: "x-role-profile"
+  idempotencyKey: "x-idempotency-key"
+  traceId: "x-trace-id"
+  grpcWeb: "x-grpc-web"
+  grpcService: "x-grpc-service"
+  grpcMethod: "x-grpc-method"
+  navreeClient: "x-navree-client"
+  navreeOperation: "x-navree-operation"
+  navreeNative: "x-navree-native"
+
+authFlow:
+  tokenScheme: "Bearer"
+  refreshEndpoint: "/v1/auth/token/refresh"
+  singleFlightRefresh: true
+  retry429WithRetryAfter: true
+
+transports:
+  rest:
+    basePrefix: "/v1"
+    contentType: "application/json"
+    paginationEnvelope: "offset"
+    errorEnvelope:
+      fields: ["message", "fieldErrors", "code"]
+  grpc-web:
+    basePrefix: "/grpc"
+    contentType: "application/grpc-web+json"
+    statusHeader: "grpc-status"
+    statusMap:
+      "0": "OK"
+      "3": "INVALID_ARGUMENT"
+      "7": "PERMISSION_DENIED"
+      "8": "RESOURCE_EXHAUSTED"
+      "9": "FAILED_PRECONDITION"
+      "16": "UNAUTHENTICATED"
+  navree-api:
+    basePrefix: "/api/v1/navree"
+    contentType: "application/json"
+    openApiSpec: "/api/openapi.json"
+    paginationEnvelope: "cursor"
+    requireOperationId: true
+  navree-native:
+    basePrefix: "/_navree/native"
+    contentType: "application/json"
+    wireHeader: "x-navree-native: 1"
+    maxNodeDepth: 32
+    maxNodeCount: 1000
+    forbidRawHtml: true
+  sse:
+    basePrefix: "/v1"
+    contentType: "text/event-stream"
+    frameFormat: "data-json"
+
+securityInvariants:
+  tenantScopingRequired: true
+  rbacCheckedOnServerAndClient: true
+  bidiWrapUserText: true
+  sandboxUntrustedHtml: true
+  zeroThirdPartyUiDeps: true

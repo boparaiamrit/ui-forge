@@ -1,0 +1,13 @@
+packages:
+  - 'packages/*'
+  - 'targets/*'
+  - 'vendor/*'
+
+verifyDepsBeforeRun: false
+
+allowBuilds:
+  esbuild: true
+  vue-demi: true
+
+minimumReleaseAgeExclude:
+  - lucide-react@1.80.0

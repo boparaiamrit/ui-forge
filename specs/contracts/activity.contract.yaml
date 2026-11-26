@@ -1,0 +1,103 @@
+# ==============================================================================
+# Domain Contract: Security Activity & Ribbon Operations
+# ==============================================================================
+# Single source of truth shared by BOTH Backend (Business & Logical Layers)
+# AND Frontend (`specs/pages/activity-studio.yaml`).
+# Validated mechanically by `pnpm run check:protocol`.
+
+domain: activity
+version: "1.0.0"
+owner: "UI Forge Core Platform"
+tenantScoped: true
+
+permissions:
+  - id: activity:read
+    description: View live workspace security activity stream and readiness metrics.
+  - id: activity:ack
+    description: Acknowledge security alerts and record triage audit trail.
+
+entities:
+  ActivityEvent:
+    description: Immutable security or simulation telemetry event scoped to a tenant workspace.
+    fields:
+      id: { type: string, required: true }
+      workspaceId: { type: string, required: true, indexed: true }
+      actor: { type: string, required: true, userText: true }
+      summary: { type: string, required: true }
+      detail: { type: string, required: false }
+      severity: { type: enum, values: [info, low, medium, high, critical], required: true }
+      countryCode: { type: string, required: false }
+      protocol: { type: string, required: false }
+      timestamp: { type: string, required: true }
+      acknowledged: { type: boolean, required: true }
+
+businessInvariants:
+  - id: INV-ACT-01
+    rule: Every query and mutation MUST filter strictly by x-workspace-id (companyId + workspaceId + domainId in production Postgres).
+    onViolation: HTTP 403 / gRPC PERMISSION_DENIED (7)
+  - id: INV-ACT-02
+    rule: Acknowledging an already-acknowledged event is idempotent and must NOT create duplicate audit rows.
+    onViolation: Return existing acknowledged state with HTTP 200.
+  - id: INV-ACT-03
+    rule: Server-authored Navree Native UiNode trees MUST pass UiNodeSchema validation, obey MAX_UI_NODE_DEPTH <= 32, and contain ZERO raw HTML.
+    onViolation: Reject at serializer boundary before sending response.
+  - id: INV-ACT-04
+    rule: Severity filter outside [all, info, low, medium, high, critical] must fail validation explicitly (never silently fall back).
+    onViolation: HTTP 400 fieldErrors / gRPC INVALID_ARGUMENT (3).
+
+operations:
+  - id: activity.listEvents
+    protocol: grpc-web
+    service: hf.activity.v1.ActivityService
+    rpcMethod: ListEvents
+    endpoint: /grpc/hf.activity.v1.ActivityService/ListEvents
+    httpMethod: POST
+    permission: activity:read
+    input:
+      severity: { type: string, default: all }
+    output:
+      items: { type: array, itemEntity: ActivityEvent }
+      total: { type: number }
+      protocol: { type: string }
+    errors:
+      - { code: "16", meaning: "Expired bearer token — client runs single-flight refresh" }
+      - { code: "3", meaning: "Invalid severity filter" }
+
+  - id: activity.stats
+    protocol: navree-api
+    operationId: activity.stats
+    endpoint: /api/v1/navree/activity-stats
+    httpMethod: GET
+    permission: activity:read
+    output:
+      events24h: { type: string }
+      eventsDelta: { type: string }
+      mttrLabel: { type: string }
+      mttrDelta: { type: string }
+      ackedPercent: { type: string }
+      ackedDelta: { type: string }
+
+  - id: activity.acknowledge
+    protocol: navree-api
+    operationId: activity.acknowledge
+    endpoint: /api/v1/navree/activity-feed/ack
+    httpMethod: POST
+    permission: activity:ack
+    idempotent: true
+    auditEvent: "activity.event.acknowledged"
+    input:
+      id: { type: string, required: true }
+    output:
+      ok: { type: boolean }
+      id: { type: string }
+      message: { type: string }
+
+  - id: activity.nativeBrief
+    protocol: navree-native
+    endpoint: /_navree/native/activity-brief
+    httpMethod: GET
+    permission: activity:read
+    output:
+      protocol: { type: string }
+      vocab: { type: number }
+      node: { type: ui-node }

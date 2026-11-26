@@ -1,0 +1,20 @@
+{
+  "name": "@ui-forge/contracts",
+  "version": "1.0.0",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/tokens.css"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/boparaiamrit/ui-forge.git"
+  }
+}

@@ -1,0 +1,88 @@
+# ==============================================================================
+# TIER 9 — Executable User Stories, Acceptance (PASS) & Rejection (MUST FAIL) YAML
+# Module: `recipients`
+# ==============================================================================
+# Covers EVERY operation in `specs/contracts/recipients.contract.yaml` with
+# concrete PASS criteria and real-world adversarial MUST-REJECT security tests.
+
+moduleId: "recipients"
+contractFile: "specs/contracts/recipients.contract.yaml"
+
+stories:
+  - id: "US-REC-01"
+    title: "Admin manages multi-tenant People Directory with Arabic RTL bidi safety and validation"
+    actor: "Workspace Admin"
+    userStory: "As a Security Admin, I want to search, filter, create, export, and bulk-suppress recipients across tenants while blocking duplicate emails, XSS payloads, and unauthorized writes."
+    coveredOperations: ["recipients.list", "recipients.create", "recipients.bulkSuppress"]
+    testLevels: ["L0-unit", "BE-invariant", "security-adversarial", "E2E-browser", "visual-rtl-mobile"]
+    mustPass:
+      - id: "PASS-REC-01"
+        given: "Admin opens /recipients in English or Arabic RTL"
+        when: "Filters by group/tag/status, opens portaled row menu on 390px mobile, or exports CSV"
+        then: "Directory stays >= 260px min-height, <UserText> <bdi> isolates LTR emails in RTL, and portaled menus stay inside viewport bounds"
+      - id: "PASS-REC-02"
+        given: "Admin submits valid new recipient via Add Recipient drawer"
+        when: "POST /v1/recipients succeeds"
+        then: "Record persists scoped to active workspaceId and invalidates [recipients, list]"
+    mustReject:
+      - id: "REJ-REC-01"
+        operation: "recipients.create"
+        attackClass: "xss-script-injection"
+        input: "POST /v1/recipients with fullName='<script>alert(1)</script>' or 'javascript:alert(1)'"
+        expectedHttpStatus: 400
+        expectedErrorCode: "UNSAFE_INPUT"
+      - id: "REJ-REC-02"
+        operation: "recipients.create"
+        attackClass: "rbac-bypass"
+        input: "Direct POST /v1/recipients with x-role-profile: analyst"
+        expectedHttpStatus: 403
+        expectedErrorCode: "PERMISSION_DENIED"
+      - id: "REJ-REC-03"
+        operation: "recipients.list"
+        attackClass: "unbounded-page-size"
+        input: "GET /v1/recipients?pageSize=500 (exceeds BE-7 cap 100)"
+        expectedHttpStatus: 400
+        expectedErrorCode: "INVALID_ARGUMENT"
+      - id: "REJ-REC-04"
+        operation: "recipients.bulkSuppress"
+        attackClass: "rbac-bypass"
+        input: "Direct POST /v1/recipients/bulk-suppress with x-role-profile: analyst"
+        expectedHttpStatus: 403
+        expectedErrorCode: "PERMISSION_DENIED"
+
+  - id: "US-REC-02"
+    title: "Scalable CSV DropZone staging, Keyset Cursor Infinite Audit & ML Cohort Risk Scoring"
+    actor: "Security Admin"
+    userStory: "As an Enterprise Admin managing 100k+ recipients, I want animated drag-and-drop CSV staging, O(1) keyset infinite-scroll audit logs, and explainable gRPC-Web ML risk scores."
+    coveredOperations: ["recipients.importBatch", "recipients.auditStream", "recipients.mlRiskCohort", "recipients.dataQualityBrief"]
+    testLevels: ["L0-unit", "BE-invariant", "security-adversarial", "E2E-browser", "visual-desktop"]
+    mustPass:
+      - id: "PASS-REC-03"
+        given: "Admin opens lazy Tab 2 (Import, ML Risk & Audit)"
+        when: "Uploads CSV via DropZone, clicks ML Risk Formula Popover, and clicks Load more (cursor)"
+        then: "DropZone stages batch via /v1/recipients/import, InfiniteScroll advances keyset cursor 3 -> 6 rows, gRPC-Web ML returns bounded score + model version, and Navree Native renders 250-degree Data Quality Gauge"
+    mustReject:
+      - id: "REJ-REC-05"
+        operation: "recipients.auditStream"
+        attackClass: "invalid-cursor-injection"
+        input: "GET /api/v1/navree/recipients/audit-stream?cursor=not_valid"
+        expectedHttpStatus: 400
+        expectedErrorCode: "INVALID_ARGUMENT"
+      - id: "REJ-REC-06"
+        operation: "recipients.importBatch"
+        attackClass: "rbac-bypass"
+        input: "Direct POST /v1/recipients/import with x-role-profile: analyst"
+        expectedHttpStatus: 403
+        expectedErrorCode: "PERMISSION_DENIED"
+      - id: "REJ-REC-07"
+        operation: "recipients.mlRiskCohort"
+        attackClass: "oversized-payload"
+        input: "POST > 64 KB JSON body to /grpc/hf.recipients.v1.RiskMlService/ScoreCohort"
+        expectedHttpStatus: 413
+        expectedErrorCode: "PAYLOAD_TOO_LARGE"
+      - id: "REJ-REC-08"
+        operation: "recipients.dataQualityBrief"
+        attackClass: "missing-auth-token"
+        input: "GET /_navree/native/recipients-quality with expired/missing bearer token"
+        expectedHttpStatus: 401
+        expectedErrorCode: "UNAUTHENTICATED"

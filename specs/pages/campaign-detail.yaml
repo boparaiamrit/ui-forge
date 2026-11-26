@@ -1,0 +1,160 @@
+id: campaign-detail
+route: /phishing/campaigns/$id
+title: Campaign Detail
+subtitle: Interactive Navree SplitPane (draggable WAI-ARIA separator, Arrow keys, collapse & persist) composing aside metadata + main Stack.
+layout: composed
+breadcrumbs:
+  - label: Operations
+  - label: Phishing Campaigns
+    to: /phishing/campaigns
+  - label: Campaign Detail
+
+headerActions:
+  - id: act-back-campaigns
+    label: Back to Campaigns
+    hierarchy: secondary
+    kind: navigate
+    target: /phishing/campaigns
+
+layoutTree:
+  type: split
+  id: campaign-detail-split
+  direction: horizontal
+  initialPercent: 32
+  minPercent: 22
+  maxPercent: 55
+  collapsible: true
+  primaryLabel: Campaign Metadata
+  secondaryLabel: Funnel & Target Events
+  primary:
+    type: widget
+    widgetId: campaign-summary-card
+  secondary:
+    type: stack
+    gap: 5
+    children:
+      - type: widget
+        widgetId: campaign-funnel-chart
+      - type: widget
+        widgetId: campaign-targets-table
+
+widgets:
+  - id: campaign-summary-card
+    type: detail-card
+    title: Simulation Metadata
+    slot: main
+    colSpan: 12
+    loading: eager
+    skeleton: detail
+    errorPolicy: isolate
+    allowFaultTest: true
+    dataSource:
+      endpoint: /v1/phishing/campaign-detail
+      queryKey: [phishing, campaign-detail]
+      staleTimeMs: 30000
+    fields:
+      - key: name
+        label: Campaign
+        kind: text
+      - key: status
+        label: Status
+        kind: badge
+      - key: channel
+        label: Channel
+        kind: badge
+      - key: sendingDomain
+        label: Sending Domain
+        kind: code
+      - key: dkimStatus
+        label: DKIM Authentication
+        kind: badge
+      - key: deliveryLane
+        label: Delivery Lane
+        kind: text
+      - key: clickRate
+        label: Click Rate
+        kind: percent
+      - key: reportRate
+        label: ESA Report Rate
+        kind: percent
+      - key: launchedAt
+        label: Launched At
+        kind: date-tz
+
+  - id: campaign-funnel-chart
+    type: chart
+    title: Delivery & Interaction Funnel
+    subtitle: Try clicking "Simulate Crash" on this chart — metadata and target table keep running cleanly.
+    slot: main
+    colSpan: 12
+    loading: lazy
+    skeleton: chart
+    errorPolicy: isolate
+    allowFaultTest: true
+    chartType: funnel
+    heightPx: 260
+    categoryKey: stage
+    dataSource:
+      endpoint: /v1/phishing/campaign-funnel
+      queryKey: [phishing, campaign-funnel]
+      staleTimeMs: 30000
+    series:
+      - key: count
+        label: Recipients
+        color: "#2563eb"
+
+  - id: campaign-targets-table
+    type: data-table
+    title: Target Event Stream
+    slot: main
+    colSpan: 12
+    loading: onVisible
+    skeleton: table
+    errorPolicy: isolate
+    allowFaultTest: true
+    selectable: false
+    pageSize: 6
+    searchPlaceholder: Filter targets by name, email, or stage...
+    dataSource:
+      endpoint: /v1/phishing/campaign-targets
+      queryKey: [phishing, campaign-targets]
+      staleTimeMs: 20000
+    filters:
+      - id: stage
+        label: Stage
+        control: radio
+        options:
+          - value: all
+            label: All
+          - value: delivered
+            label: Delivered
+          - value: opened
+            label: Opened
+          - value: clicked
+            label: Clicked
+          - value: submitted
+            label: Submitted
+          - value: reported
+            label: Reported
+    columns:
+      - id: recipientName
+        accessorKey: recipientName
+        header: Recipient
+        kind: text
+      - id: email
+        accessorKey: email
+        header: Email
+        kind: text
+        ltr: true
+      - id: department
+        accessorKey: department
+        header: Department
+        kind: badge
+      - id: stage
+        accessorKey: stage
+        header: Latest Stage
+        kind: status
+      - id: eventAt
+        accessorKey: eventAt
+        header: Event Time
+        kind: date-tz

@@ -1,0 +1,2916 @@
+{
+  "generatedAt": "2026-11-26T12:31:29.828Z",
+  "app": {
+    "name": "UI Forge v3",
+    "version": "3.0-forge-poc",
+    "workspaces": 2
+  },
+  "layers": [
+    {
+      "layer": "L0",
+      "name": "Foundation & Contracts",
+      "folder": "packages/contracts",
+      "allowedLayers": [],
+      "allowSiblingImports": true,
+      "allowDataFetching": true,
+      "maxLinesPerFile": 520,
+      "purpose": "Zero-UI semantic tokens, theme engine, wall-clock dates, inline SVG icon & flag registries, pure SVG chart engine, sortable & flow engines, table engine, filter-tree AST, layout grammar, versioned DSL v3, i18n, transport."
+    },
+    {
+      "layer": "L1",
+      "name": "Atoms",
+      "folder": "l1-atoms",
+      "allowedLayers": [
+        "L0"
+      ],
+      "allowSiblingImports": false,
+      "allowDataFetching": false,
+      "maxLinesPerFile": 160,
+      "purpose": "21 indivisible zero-dependency accessible primitives (Button, Input, Textarea, Checkbox, Radio, Switch, Badge, Skeleton, CardSurface, Label, Separator, UserText, Avatar, ProgressBar, HtmlPreviewFrame, CalendarGrid, Icon, Flag, Sparkline, Meter, Kbd)."
+    },
+    {
+      "layer": "L2",
+      "name": "Molecules",
+      "folder": "l2-molecules",
+      "allowedLayers": [
+        "L0",
+        "L1"
+      ],
+      "allowSiblingImports": false,
+      "allowDataFetching": false,
+      "maxLinesPerFile": 260,
+      "purpose": "32 focused zero-dependency controls (RichTextEditor [own NodeEditor], PhoneInput, ContextMenu, Gauge, Timeline, CalendarHeatmap, DatePicker, DateRangePicker, TimePicker, ColorPicker, PasswordInput, InputOtp, Slider, SearchableMultiSelect, Tooltip, DropdownMenu, ModalDialog, Accordion, FormField, Combobox, RemoteCombobox, RadioGroupField, CheckboxGroupField, SearchInput, StatTile, EmptyState, ErrorCard, ActionBar, TagInput, FileUpload, TypedConfirmDialog, ToastHost)."
+    },
+    {
+      "layer": "L3",
+      "name": "Compounds",
+      "folder": "l3-compounds",
+      "allowedLayers": [
+        "L0",
+        "L1",
+        "L2"
+      ],
+      "allowSiblingImports": false,
+      "allowDataFetching": false,
+      "maxLinesPerFile": 320,
+      "purpose": "16 pure presentation modules (ChartCanvas [own pure SVG], SortableBoard [own DnD+keys], FlowCanvas [own SVG DAG], HtmlStudioCanvas, FilterRuleBuilder, CommandPalette, ThemeCustomizer, TableToolbar, TableFilterBar, TableBody, TablePagination, TableBulkBar, FormSection, SidebarRail, PageHeader, DrawerShell)."
+    },
+    {
+      "layer": "L4",
+      "name": "Widgets (Components)",
+      "folder": "l4-widgets",
+      "allowedLayers": [
+        "L0",
+        "L1",
+        "L2",
+        "L3"
+      ],
+      "allowSiblingImports": false,
+      "allowDataFetching": true,
+      "maxLinesPerFile": 350,
+      "purpose": "14 fault-isolated, lazy-loadable domain units bound to TanStack Query (WidgetBoundary [own native ErrorBoundary], KpiGridWidget, DataTableWidget, FormWidget, WizardWidget, ChartWidget, DetailCardWidget, EditorWidget, RuleBuilderWidget, GalleryWidget, KanbanWidget, FlowWidget, TelemetryWidget, CustomSlotWidget)."
+    },
+    {
+      "layer": "L5",
+      "name": "Layouts",
+      "folder": "l5-layouts",
+      "allowedLayers": [
+        "L0",
+        "L1",
+        "L2",
+        "L3"
+      ],
+      "allowSiblingImports": false,
+      "allowDataFetching": false,
+      "maxLinesPerFile": 260,
+      "purpose": "11 Navree composable layout primitives & shells (Stack, Row, Grid [cols/fit/ratio], Container, Section, SplitPane, AppShellLayout, DashboardGridLayout, SplitDetailLayout, SingleColumnLayout, TabbedLayout)."
+    },
+    {
+      "layer": "L6",
+      "name": "Page Specs (YAML/JSON)",
+      "folder": "specs",
+      "allowedLayers": [
+        "L0",
+        "L4",
+        "L5"
+      ],
+      "allowSiblingImports": false,
+      "allowDataFetching": false,
+      "maxLinesPerFile": 480,
+      "purpose": "Declarative YAML/JSON UI specs with recursive layoutTree compiled into React 19 & Vue 3.5 lazy bundles."
+    }
+  ],
+  "components": [
+    {
+      "id": "Button",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "native <button> + tokens",
+        "vue": "native <button> + tokens"
+      },
+      "requiredProps": [],
+      "optionalProps": [
+        "hierarchy",
+        "size",
+        "disabled",
+        "loading",
+        "type",
+        "ariaLabel"
+      ],
+      "events": [
+        "click"
+      ],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Input",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "native <input> + tokens",
+        "vue": "native <input> + tokens"
+      },
+      "requiredProps": [
+        "value"
+      ],
+      "optionalProps": [
+        "type",
+        "placeholder",
+        "disabled",
+        "invalid",
+        "id",
+        "ariaLabel",
+        "dir"
+      ],
+      "events": [
+        "change",
+        "blur"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Textarea",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "native <textarea> + tokens",
+        "vue": "native <textarea> + tokens"
+      },
+      "requiredProps": [
+        "value"
+      ],
+      "optionalProps": [
+        "rows",
+        "placeholder",
+        "disabled",
+        "invalid",
+        "id",
+        "mono"
+      ],
+      "events": [
+        "change",
+        "blur"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Checkbox",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "native role=checkbox + L0 Icon",
+        "vue": "native role=checkbox + L0 Icon"
+      },
+      "requiredProps": [
+        "checked"
+      ],
+      "optionalProps": [
+        "indeterminate",
+        "disabled",
+        "id",
+        "ariaLabel"
+      ],
+      "events": [
+        "checkedChange"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Radio",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "native role=radio + tokens",
+        "vue": "native role=radio + tokens"
+      },
+      "requiredProps": [
+        "value",
+        "checked"
+      ],
+      "optionalProps": [
+        "disabled",
+        "name",
+        "id"
+      ],
+      "events": [
+        "select"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Switch",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "native role=switch + tokens",
+        "vue": "native role=switch + tokens"
+      },
+      "requiredProps": [
+        "checked"
+      ],
+      "optionalProps": [
+        "disabled",
+        "id",
+        "ariaLabel"
+      ],
+      "events": [
+        "checkedChange"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Badge",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "span + semantic tokens",
+        "vue": "span + semantic tokens"
+      },
+      "requiredProps": [],
+      "optionalProps": [
+        "tone",
+        "size"
+      ],
+      "events": [],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Skeleton",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "div.hf-skeleton",
+        "vue": "div.hf-skeleton"
+      },
+      "requiredProps": [],
+      "optionalProps": [
+        "variant",
+        "height",
+        "width"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "CardSurface",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "section + tokens",
+        "vue": "section + tokens"
+      },
+      "requiredProps": [],
+      "optionalProps": [
+        "padded",
+        "elevated"
+      ],
+      "events": [],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Label",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "native <label>",
+        "vue": "native <label>"
+      },
+      "requiredProps": [],
+      "optionalProps": [
+        "htmlFor",
+        "required"
+      ],
+      "events": [],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Separator",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "native role=separator + tokens",
+        "vue": "native role=separator + tokens"
+      },
+      "requiredProps": [],
+      "optionalProps": [
+        "orientation"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "UserText",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "native <bdi dir=auto>",
+        "vue": "native <bdi dir=auto>"
+      },
+      "requiredProps": [
+        "text"
+      ],
+      "optionalProps": [
+        "className"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Avatar",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "img + initials fallback",
+        "vue": "img + initials fallback"
+      },
+      "requiredProps": [
+        "name"
+      ],
+      "optionalProps": [
+        "src",
+        "size",
+        "tone"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "ProgressBar",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "native role=progressbar",
+        "vue": "native role=progressbar"
+      },
+      "requiredProps": [
+        "value"
+      ],
+      "optionalProps": [
+        "max",
+        "label",
+        "tone",
+        "showValue"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "HtmlPreviewFrame",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "sandboxed <iframe sandbox=\"\" srcDoc>",
+        "vue": "sandboxed <iframe sandbox=\"\" srcDoc>"
+      },
+      "requiredProps": [
+        "html"
+      ],
+      "optionalProps": [
+        "title",
+        "heightPx",
+        "viewport"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "CalendarGrid",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "L0 buildMonthGrid 6x7 matrix",
+        "vue": "L0 buildMonthGrid 6x7 matrix"
+      },
+      "requiredProps": [
+        "year",
+        "month"
+      ],
+      "optionalProps": [
+        "selectedIso",
+        "rangeFrom",
+        "rangeTo",
+        "todayIso",
+        "minIso",
+        "maxIso",
+        "locale"
+      ],
+      "events": [
+        "selectDate",
+        "monthChange"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Icon",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "L0 inline SVG path registry (zero icon lib)",
+        "vue": "L0 inline SVG path registry (zero icon lib)"
+      },
+      "requiredProps": [
+        "name"
+      ],
+      "optionalProps": [
+        "size",
+        "className",
+        "label"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Flag",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "L0 inline SVG country flag (Navree flag.rs)",
+        "vue": "L0 inline SVG country flag (Navree flag.rs)"
+      },
+      "requiredProps": [
+        "code"
+      ],
+      "optionalProps": [
+        "shape",
+        "size",
+        "decorative",
+        "label"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Sparkline",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "L0 pure SVG micro-trendline",
+        "vue": "L0 pure SVG micro-trendline"
+      },
+      "requiredProps": [
+        "values"
+      ],
+      "optionalProps": [
+        "width",
+        "height",
+        "tone",
+        "label"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Meter",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "Navree segmented proportional bar",
+        "vue": "Navree segmented proportional bar"
+      },
+      "requiredProps": [
+        "segments"
+      ],
+      "optionalProps": [
+        "showLegend"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Kbd",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "native <kbd> shortcut badge",
+        "vue": "native <kbd> shortcut badge"
+      },
+      "requiredProps": [
+        "keys"
+      ],
+      "optionalProps": [],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "QrCode",
+      "layer": "L1",
+      "headlessBase": {
+        "react": "L0 ISO/IEC 18004 Reed-Solomon inline SVG QR matrix",
+        "vue": "L0 ISO/IEC 18004 Reed-Solomon inline SVG QR matrix"
+      },
+      "requiredProps": [
+        "value"
+      ],
+      "optionalProps": [
+        "sizePx",
+        "label"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "FormField",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "L1 Label + slot",
+        "vue": "L1 Label + slot"
+      },
+      "requiredProps": [
+        "id",
+        "label"
+      ],
+      "optionalProps": [
+        "required",
+        "helpText",
+        "error"
+      ],
+      "events": [],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Combobox",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "native popover + keyboard/search listbox",
+        "vue": "native popover + keyboard/search listbox"
+      },
+      "requiredProps": [
+        "value",
+        "options"
+      ],
+      "optionalProps": [
+        "placeholder",
+        "searchPlaceholder",
+        "emptyMessage",
+        "disabled",
+        "ariaLabel",
+        "clearable"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "SearchableMultiSelect",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "native popover + L1 Checkbox/Badge",
+        "vue": "native popover + L1 Checkbox/Badge"
+      },
+      "requiredProps": [
+        "values",
+        "options"
+      ],
+      "optionalProps": [
+        "placeholder",
+        "searchPlaceholder",
+        "disabled",
+        "ariaLabel",
+        "id"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "RemoteCombobox",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "native popover + AbortSignal server pager",
+        "vue": "native popover + AbortSignal server pager"
+      },
+      "requiredProps": [
+        "value",
+        "fetchPage"
+      ],
+      "optionalProps": [
+        "placeholder",
+        "searchPlaceholder",
+        "pageSize",
+        "debounceMs",
+        "clearable",
+        "ariaLabel",
+        "resolveOption"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "RadioGroupField",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "L1 Radio + radiogroup ARIA",
+        "vue": "L1 Radio + radiogroup ARIA"
+      },
+      "requiredProps": [
+        "name",
+        "value",
+        "options"
+      ],
+      "optionalProps": [
+        "orientation",
+        "disabled"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "CheckboxGroupField",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "L1 Checkbox list",
+        "vue": "L1 Checkbox list"
+      },
+      "requiredProps": [
+        "values",
+        "options"
+      ],
+      "optionalProps": [
+        "disabled"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "SearchInput",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "L1 Input + L1 Icon + clear Button",
+        "vue": "L1 Input + L1 Icon + clear Button"
+      },
+      "requiredProps": [
+        "value"
+      ],
+      "optionalProps": [
+        "placeholder",
+        "debounceMs"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "StatTile",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "L1 CardSurface + Badge",
+        "vue": "L1 CardSurface + Badge"
+      },
+      "requiredProps": [
+        "label",
+        "value"
+      ],
+      "optionalProps": [
+        "delta",
+        "tone"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "EmptyState",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "L1 CardSurface + Button",
+        "vue": "L1 CardSurface + Button"
+      },
+      "requiredProps": [
+        "title"
+      ],
+      "optionalProps": [
+        "description",
+        "actionLabel"
+      ],
+      "events": [
+        "action"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "ErrorCard",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "L1 CardSurface + Button",
+        "vue": "L1 CardSurface + Button"
+      },
+      "requiredProps": [
+        "title",
+        "message"
+      ],
+      "optionalProps": [
+        "widgetId",
+        "retryLabel",
+        "showRetry"
+      ],
+      "events": [
+        "retry"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "ActionBar",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "L1 Button hierarchy + RBAC guard",
+        "vue": "L1 Button hierarchy + RBAC guard"
+      },
+      "requiredProps": [
+        "actions"
+      ],
+      "optionalProps": [
+        "compact",
+        "role"
+      ],
+      "events": [
+        "trigger"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "TagInput",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "L1 Input + Badge chips",
+        "vue": "L1 Input + Badge chips"
+      },
+      "requiredProps": [
+        "values"
+      ],
+      "optionalProps": [
+        "placeholder",
+        "disabled",
+        "id"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "FileUpload",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "multipart FormData dropzone + L1 Button",
+        "vue": "multipart FormData dropzone + L1 Button"
+      },
+      "requiredProps": [
+        "value",
+        "onUpload"
+      ],
+      "optionalProps": [
+        "accept",
+        "disabled",
+        "id"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "RichTextEditor",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "own vendored NodeEditor + OWASP profiles",
+        "vue": "own vendored NodeEditor + OWASP profiles"
+      },
+      "requiredProps": [
+        "value"
+      ],
+      "optionalProps": [
+        "profile",
+        "placeholder",
+        "dark",
+        "dir",
+        "heightPx",
+        "id"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": true
+    },
+    {
+      "id": "DatePicker",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "native popover + L1 CalendarGrid",
+        "vue": "native popover + L1 CalendarGrid"
+      },
+      "requiredProps": [
+        "value"
+      ],
+      "optionalProps": [
+        "placeholder",
+        "timeZone",
+        "locale",
+        "disabled",
+        "id"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "DateRangePicker",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "native popover + L1 CalendarGrid + Presets",
+        "vue": "native popover + L1 CalendarGrid + Presets"
+      },
+      "requiredProps": [
+        "value"
+      ],
+      "optionalProps": [
+        "label",
+        "placeholder",
+        "timeZone",
+        "locale",
+        "disabled",
+        "id"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "TimePicker",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "native popover + L0 normalizeTime24",
+        "vue": "native popover + L0 normalizeTime24"
+      },
+      "requiredProps": [
+        "value"
+      ],
+      "optionalProps": [
+        "placeholder",
+        "disabled",
+        "id"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "ColorPicker",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "native popover + L0 WCAG contrast",
+        "vue": "native popover + L0 WCAG contrast"
+      },
+      "requiredProps": [
+        "value"
+      ],
+      "optionalProps": [
+        "swatches",
+        "disabled",
+        "id"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "PasswordInput",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "L1 Input + reveal + L1 ProgressBar",
+        "vue": "L1 Input + reveal + L1 ProgressBar"
+      },
+      "requiredProps": [
+        "value"
+      ],
+      "optionalProps": [
+        "placeholder",
+        "showStrength",
+        "disabled",
+        "invalid",
+        "id"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "InputOtp",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "segmented digit cells + L0 digit folding",
+        "vue": "segmented digit cells + L0 digit folding"
+      },
+      "requiredProps": [
+        "value"
+      ],
+      "optionalProps": [
+        "length",
+        "disabled",
+        "id"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Slider",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "native range input + styled track + L1 Badge",
+        "vue": "native range input + styled track + L1 Badge"
+      },
+      "requiredProps": [
+        "value"
+      ],
+      "optionalProps": [
+        "min",
+        "max",
+        "step",
+        "unit",
+        "disabled",
+        "id"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Tooltip",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "native hover/focus role=tooltip popup",
+        "vue": "native hover/focus role=tooltip popup"
+      },
+      "requiredProps": [
+        "content"
+      ],
+      "optionalProps": [
+        "side"
+      ],
+      "events": [],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "DropdownMenu",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "native role=menu popup + Escape/outside close",
+        "vue": "native role=menu popup + Escape/outside close"
+      },
+      "requiredProps": [
+        "items"
+      ],
+      "optionalProps": [
+        "triggerLabel",
+        "ariaLabel",
+        "align"
+      ],
+      "events": [
+        "select"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "ContextMenu",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "native right-click contextmenu popup",
+        "vue": "native right-click contextmenu popup"
+      },
+      "requiredProps": [
+        "items"
+      ],
+      "optionalProps": [
+        "ariaLabel"
+      ],
+      "events": [
+        "select"
+      ],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "ModalDialog",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "native role=dialog + backdrop + Escape",
+        "vue": "native role=dialog + backdrop + Escape"
+      },
+      "requiredProps": [
+        "open",
+        "title"
+      ],
+      "optionalProps": [
+        "description",
+        "width"
+      ],
+      "events": [
+        "close"
+      ],
+      "slots": [
+        "default",
+        "footer"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Accordion",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "native aria-expanded collapsible sections",
+        "vue": "native aria-expanded collapsible sections"
+      },
+      "requiredProps": [
+        "items"
+      ],
+      "optionalProps": [
+        "defaultOpenId"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "TypedConfirmDialog",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "native role=dialog + typed guard",
+        "vue": "native role=dialog + typed guard"
+      },
+      "requiredProps": [
+        "open",
+        "title",
+        "description"
+      ],
+      "optionalProps": [
+        "typedMatch",
+        "confirmLabel",
+        "loading"
+      ],
+      "events": [
+        "confirm",
+        "cancel"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "ToastHost",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "L0 toast pubsub + L1 CardSurface",
+        "vue": "L0 toast pubsub + L1 CardSurface"
+      },
+      "requiredProps": [],
+      "optionalProps": [],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "PhoneInput",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "L1 Flag + country dial selector + E.164",
+        "vue": "L1 Flag + country dial selector + E.164"
+      },
+      "requiredProps": [
+        "value"
+      ],
+      "optionalProps": [
+        "placeholder",
+        "disabled",
+        "id"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Gauge",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "L0 pure SVG semi-circular radial gauge",
+        "vue": "L0 pure SVG semi-circular radial gauge"
+      },
+      "requiredProps": [
+        "value"
+      ],
+      "optionalProps": [
+        "min",
+        "max",
+        "label",
+        "unit",
+        "tone"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Timeline",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "Navree chronological event timeline",
+        "vue": "Navree chronological event timeline"
+      },
+      "requiredProps": [
+        "events"
+      ],
+      "optionalProps": [],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "CalendarHeatmap",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "L0 pure SVG 5-level activity heatmap",
+        "vue": "L0 pure SVG 5-level activity heatmap"
+      },
+      "requiredProps": [
+        "cells"
+      ],
+      "optionalProps": [
+        "title"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "MarkdownView",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "L0 safe GFM Markdown AST renderer (zero raw HTML)",
+        "vue": "L0 safe GFM Markdown AST renderer (zero raw HTML)"
+      },
+      "requiredProps": [
+        "content"
+      ],
+      "optionalProps": [
+        "className"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "AudioWaveform",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "L0 pure inline SVG voice audio level bars",
+        "vue": "L0 pure inline SVG voice audio level bars"
+      },
+      "requiredProps": [
+        "active"
+      ],
+      "optionalProps": [
+        "muted",
+        "phase",
+        "label"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "DocumentViewer",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "paginated print-ready policy/certificate viewer + L1 HtmlPreviewFrame",
+        "vue": "paginated print-ready policy/certificate viewer + L1 HtmlPreviewFrame"
+      },
+      "requiredProps": [
+        "title",
+        "pages"
+      ],
+      "optionalProps": [
+        "subtitle"
+      ],
+      "events": [
+        "download"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "ImageCropDialog",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "L2-free native modal + L0 crop-engine + HTML5 Canvas PNG export",
+        "vue": "L2-free native modal + L0 crop-engine + HTML5 Canvas PNG export"
+      },
+      "requiredProps": [
+        "open",
+        "imageUrl"
+      ],
+      "optionalProps": [
+        "title",
+        "circular"
+      ],
+      "events": [
+        "close",
+        "confirm"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "ToggleGroup",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "WAI-ARIA segmented toggle control + L1 Icon",
+        "vue": "WAI-ARIA segmented toggle control + L1 Icon"
+      },
+      "requiredProps": [
+        "value",
+        "options"
+      ],
+      "optionalProps": [
+        "ariaLabel",
+        "disabled"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Alert",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "Semantic status alert banner + L1 Icon/Button + hf-animate-in",
+        "vue": "Semantic status alert banner + L1 Icon/Button + hf-animate-in"
+      },
+      "requiredProps": [
+        "title"
+      ],
+      "optionalProps": [
+        "description",
+        "tone",
+        "dismissible"
+      ],
+      "events": [
+        "dismiss"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Popover",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "Portaled L0 computeFloatingPosition popover + hf-animate-scale-in + Escape/focus-return",
+        "vue": "Portaled L0 computeFloatingPosition popover + hf-animate-scale-in + Escape/focus-return"
+      },
+      "requiredProps": [
+        "triggerLabel"
+      ],
+      "optionalProps": [
+        "title",
+        "align",
+        "ariaLabel"
+      ],
+      "events": [],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "HoverCard",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "Portaled L0 computeFloatingPosition hover/focus preview card + hf-animate-scale-in",
+        "vue": "Portaled L0 computeFloatingPosition hover/focus preview card + hf-animate-scale-in"
+      },
+      "requiredProps": [
+        "triggerLabel"
+      ],
+      "optionalProps": [
+        "title",
+        "subtitle",
+        "align"
+      ],
+      "events": [],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "DropZone",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "Animated multi-file drag-and-drop upload zone + L0 uploadMultipartFile + MIME/size guard",
+        "vue": "Animated multi-file drag-and-drop upload zone + L0 uploadMultipartFile + MIME/size guard"
+      },
+      "requiredProps": [
+        "endpoint",
+        "workspaceId"
+      ],
+      "optionalProps": [
+        "accept",
+        "maxFiles",
+        "maxSizeMb",
+        "label",
+        "hint",
+        "disabled"
+      ],
+      "events": [
+        "uploaded"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "InfiniteScroll",
+      "layer": "L2",
+      "headlessBase": {
+        "react": "Custom scroll-area + IntersectionObserver keyset cursor pager + Load More fallback",
+        "vue": "Custom scroll-area + IntersectionObserver keyset cursor pager + Load More fallback"
+      },
+      "requiredProps": [
+        "hasMore",
+        "loading"
+      ],
+      "optionalProps": [
+        "minHeightPx",
+        "maxHeightPx",
+        "loadMoreLabel",
+        "endLabel"
+      ],
+      "events": [
+        "loadMore"
+      ],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "TableToolbar",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "L2 SearchInput + L1 Button + native popovers",
+        "vue": "L2 SearchInput + L1 Button + native popovers"
+      },
+      "requiredProps": [
+        "search",
+        "totalCount"
+      ],
+      "optionalProps": [
+        "searchPlaceholder",
+        "hasActiveFilters"
+      ],
+      "events": [
+        "searchChange",
+        "resetFilters",
+        "refresh"
+      ],
+      "slots": [
+        "filters",
+        "actions"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "TableFilterBar",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "L2 Combobox / MultiSelect / RemoteCombobox / DateRangePicker / Radio / Checkbox",
+        "vue": "L2 Combobox / MultiSelect / RemoteCombobox / DateRangePicker / Radio / Checkbox"
+      },
+      "requiredProps": [
+        "filters",
+        "values",
+        "resolveRemote"
+      ],
+      "optionalProps": [
+        "timeZone",
+        "locale"
+      ],
+      "events": [
+        "filterChange"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "TableBody",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "L0 table-engine + L2 DropdownMenu (zero tanstack-table)",
+        "vue": "L0 table-engine + L2 DropdownMenu (zero tanstack-table)"
+      },
+      "requiredProps": [
+        "rows",
+        "columns",
+        "timeZone"
+      ],
+      "optionalProps": [
+        "selectable",
+        "selectedIds",
+        "sortBy",
+        "sortDir",
+        "rowActions"
+      ],
+      "events": [
+        "sortChange",
+        "toggleRow",
+        "toggleAll",
+        "rowAction",
+        "navigate"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "TablePagination",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "L1 Button + L1 Icon",
+        "vue": "L1 Button + L1 Icon"
+      },
+      "requiredProps": [
+        "page",
+        "pageSize",
+        "total"
+      ],
+      "optionalProps": [],
+      "events": [
+        "pageChange"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "TableBulkBar",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "L2 ActionBar + L1 Badge",
+        "vue": "L2 ActionBar + L1 Badge"
+      },
+      "requiredProps": [
+        "selectedCount",
+        "actions"
+      ],
+      "optionalProps": [
+        "role"
+      ],
+      "events": [
+        "action",
+        "clear"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "FormSection",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "L2 FormField + 19-control dispatcher",
+        "vue": "L2 FormField + 19-control dispatcher"
+      },
+      "requiredProps": [
+        "section",
+        "values",
+        "errors",
+        "resolveRemote"
+      ],
+      "optionalProps": [
+        "timeZone",
+        "locale",
+        "dark"
+      ],
+      "events": [
+        "fieldChange"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "ChartCanvas",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "L0 pure SVG chart engine (Line/Area/Bar/Donut/Funnel + crosshair + table toggle)",
+        "vue": "L0 pure SVG chart engine (Line/Area/Bar/Donut/Funnel + crosshair + table toggle)"
+      },
+      "requiredProps": [
+        "chartType",
+        "data",
+        "categoryKey",
+        "series",
+        "heightPx"
+      ],
+      "optionalProps": [
+        "theme"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": true
+    },
+    {
+      "id": "SortableBoard",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "L0 sortable-engine + HTML5 DnD + keyboard moves + WIP limits",
+        "vue": "L0 sortable-engine + HTML5 DnD + keyboard moves + WIP limits"
+      },
+      "requiredProps": [
+        "columns"
+      ],
+      "optionalProps": [
+        "disabled"
+      ],
+      "events": [
+        "moveItem"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "FlowCanvas",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "L0 flow-engine pure SVG bezier DAG + draggable nodes",
+        "vue": "L0 flow-engine pure SVG bezier DAG + draggable nodes"
+      },
+      "requiredProps": [
+        "nodes",
+        "edges"
+      ],
+      "optionalProps": [],
+      "events": [
+        "nodeSelect",
+        "nodeMove"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "HtmlStudioCanvas",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "L2 RichTextEditor (NodeEditor) + L1 Textarea + L1 HtmlPreviewFrame",
+        "vue": "L2 RichTextEditor (NodeEditor) + L1 Textarea + L1 HtmlPreviewFrame"
+      },
+      "requiredProps": [
+        "value",
+        "profile"
+      ],
+      "optionalProps": [
+        "dark",
+        "dir",
+        "placeholder",
+        "allowSourceMode",
+        "allowPreview",
+        "allowProfileSwitch"
+      ],
+      "events": [
+        "change",
+        "profileChange"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": true
+    },
+    {
+      "id": "FilterRuleBuilder",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "L0 filter-tree + L2 Combobox + L2 DatePicker + L1 Input",
+        "vue": "L0 filter-tree + L2 Combobox + L2 DatePicker + L1 Input"
+      },
+      "requiredProps": [
+        "tree",
+        "fields"
+      ],
+      "optionalProps": [
+        "maxDepth"
+      ],
+      "events": [
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "CommandPalette",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "L2 ModalDialog + Ctrl+K + L1 Kbd",
+        "vue": "L2 ModalDialog + Ctrl+K + L1 Kbd"
+      },
+      "requiredProps": [
+        "open",
+        "commands"
+      ],
+      "optionalProps": [],
+      "events": [
+        "close",
+        "execute"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "ThemeCustomizer",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "L2 ModalDialog + L2 ColorPicker + L2 RadioGroupField + L0 theme.ts",
+        "vue": "L2 ModalDialog + L2 ColorPicker + L2 RadioGroupField + L0 theme.ts"
+      },
+      "requiredProps": [
+        "open",
+        "config"
+      ],
+      "optionalProps": [],
+      "events": [
+        "close",
+        "change"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "SidebarRail",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "nav + L1 Button/Badge/Icon + L2 Combobox",
+        "vue": "nav + L1 Button/Badge/Icon + L2 Combobox"
+      },
+      "requiredProps": [
+        "brandName",
+        "groups",
+        "activeRoute",
+        "collapsed",
+        "workspaces",
+        "activeWorkspaceId"
+      ],
+      "optionalProps": [],
+      "events": [
+        "navigate",
+        "toggleCollapse",
+        "workspaceChange"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "PageHeader",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "header + L2 ActionBar + L1 Avatar + L1 Kbd",
+        "vue": "header + L2 ActionBar + L1 Avatar + L1 Kbd"
+      },
+      "requiredProps": [
+        "title",
+        "breadcrumbs"
+      ],
+      "optionalProps": [
+        "subtitle",
+        "actions",
+        "locale",
+        "dark",
+        "timeZone",
+        "engineBadge"
+      ],
+      "events": [
+        "action",
+        "navigate",
+        "localeChange",
+        "roleChange",
+        "toggleTheme",
+        "openCommandPalette",
+        "openThemeCustomizer"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "DrawerShell",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "native role=dialog slide-over + Escape",
+        "vue": "native role=dialog slide-over + Escape"
+      },
+      "requiredProps": [
+        "open",
+        "title"
+      ],
+      "optionalProps": [
+        "description",
+        "width"
+      ],
+      "events": [
+        "close"
+      ],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": true
+    },
+    {
+      "id": "ChatThread",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "L2 MarkdownView + streaming tool cards + quick prompts",
+        "vue": "L2 MarkdownView + streaming tool cards + quick prompts"
+      },
+      "requiredProps": [
+        "messages"
+      ],
+      "optionalProps": [
+        "streaming",
+        "quickPrompts"
+      ],
+      "events": [
+        "send"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "WorldMapCanvas",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "L0 map-engine pure SVG choropleth world map + Data Table toggle",
+        "vue": "L0 map-engine pure SVG choropleth world map + Data Table toggle"
+      },
+      "requiredProps": [
+        "regions",
+        "metricLabel"
+      ],
+      "optionalProps": [
+        "selectedCode"
+      ],
+      "events": [
+        "selectRegion"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "OrgChartCanvas",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "L0 tree-engine pure SVG cubic connectors + collapsible L1 Avatar org cards",
+        "vue": "L0 tree-engine pure SVG cubic connectors + collapsible L1 Avatar org cards"
+      },
+      "requiredProps": [
+        "root"
+      ],
+      "optionalProps": [
+        "selectedId"
+      ],
+      "events": [
+        "selectNode"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "RibbonBar",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "Navree-grade tabbed command ribbon (groups, buttons, ToggleGroup, portaled DropdownMenu)",
+        "vue": "Navree-grade tabbed command ribbon (groups, buttons, ToggleGroup, portaled DropdownMenu)"
+      },
+      "requiredProps": [
+        "id",
+        "tabs",
+        "state"
+      ],
+      "optionalProps": [
+        "role"
+      ],
+      "events": [
+        "action",
+        "stateChange"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "ActivityFeed",
+      "layer": "L3",
+      "headlessBase": {
+        "react": "Navree ActivityFeed + FeedRow (Avatar, UserText, Flag, severity Badge, Ack action)",
+        "vue": "Navree ActivityFeed + FeedRow (Avatar, UserText, Flag, severity Badge, Ack action)"
+      },
+      "requiredProps": [
+        "items"
+      ],
+      "optionalProps": [
+        "busyId",
+        "emptyTitle"
+      ],
+      "events": [
+        "acknowledge"
+      ],
+      "slots": [],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "WidgetBoundary",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "native ErrorBoundary / onErrorCaptured + Suspense + IntersectionObserver",
+        "vue": "native ErrorBoundary / onErrorCaptured + Suspense + IntersectionObserver"
+      },
+      "requiredProps": [
+        "widgetId",
+        "loadingMode",
+        "skeleton"
+      ],
+      "optionalProps": [
+        "title",
+        "errorPolicy",
+        "allowFaultTest"
+      ],
+      "events": [
+        "retry"
+      ],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "KpiGridWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "TanStack Query + L2 StatTile",
+        "vue": "TanStack Query + L2 StatTile"
+      },
+      "requiredProps": [
+        "spec"
+      ],
+      "optionalProps": [
+        "workspaceId"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "DataTableWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "TanStack Query + L0 table-state/engine + L3 Table* Compounds",
+        "vue": "TanStack Query + L0 table-state/engine + L3 Table* Compounds"
+      },
+      "requiredProps": [
+        "spec"
+      ],
+      "optionalProps": [
+        "workspaceId",
+        "timeZone",
+        "locale",
+        "role"
+      ],
+      "events": [
+        "navigate"
+      ],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "FormWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "TanStack Query (initialDataSource) + Mutation + L3 FormSection",
+        "vue": "TanStack Query (initialDataSource) + Mutation + L3 FormSection"
+      },
+      "requiredProps": [
+        "spec"
+      ],
+      "optionalProps": [
+        "workspaceId",
+        "role",
+        "timeZone",
+        "locale",
+        "dark"
+      ],
+      "events": [
+        "submitted",
+        "cancel"
+      ],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "WizardWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "Multi-step form + per-step validation + TanStack Mutation",
+        "vue": "Multi-step form + per-step validation + TanStack Mutation"
+      },
+      "requiredProps": [
+        "spec",
+        "workspaceId"
+      ],
+      "optionalProps": [
+        "role",
+        "timeZone",
+        "locale",
+        "dark"
+      ],
+      "events": [
+        "submitted"
+      ],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "ChartWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "TanStack Query + L3 ChartCanvas (own pure SVG)",
+        "vue": "TanStack Query + L3 ChartCanvas (own pure SVG)"
+      },
+      "requiredProps": [
+        "spec"
+      ],
+      "optionalProps": [
+        "workspaceId",
+        "dark"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "DetailCardWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "TanStack Query + L1 CardSurface/Badge",
+        "vue": "TanStack Query + L1 CardSurface/Badge"
+      },
+      "requiredProps": [
+        "spec"
+      ],
+      "optionalProps": [
+        "workspaceId",
+        "timeZone",
+        "params"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "EditorWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "TanStack Mutation + L3 HtmlStudioCanvas (own NodeEditor)",
+        "vue": "TanStack Mutation + L3 HtmlStudioCanvas (own NodeEditor)"
+      },
+      "requiredProps": [
+        "spec",
+        "workspaceId"
+      ],
+      "optionalProps": [
+        "role",
+        "dark",
+        "locale"
+      ],
+      "events": [
+        "saved"
+      ],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "RuleBuilderWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "TanStack Mutation + L3 FilterRuleBuilder",
+        "vue": "TanStack Mutation + L3 FilterRuleBuilder"
+      },
+      "requiredProps": [
+        "spec",
+        "workspaceId"
+      ],
+      "optionalProps": [
+        "role"
+      ],
+      "events": [
+        "saved"
+      ],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "GalleryWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "TanStack Query + L2 ModalDialog + L1 HtmlPreviewFrame",
+        "vue": "TanStack Query + L2 ModalDialog + L1 HtmlPreviewFrame"
+      },
+      "requiredProps": [
+        "spec",
+        "workspaceId"
+      ],
+      "optionalProps": [],
+      "events": [
+        "select"
+      ],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "KanbanWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "TanStack Query/Mutation + L3 SortableBoard + WIP rollback",
+        "vue": "TanStack Query/Mutation + L3 SortableBoard + WIP rollback"
+      },
+      "requiredProps": [
+        "spec",
+        "workspaceId"
+      ],
+      "optionalProps": [
+        "role"
+      ],
+      "events": [],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "FlowWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "L3 FlowCanvas pure SVG workflow DAG + node inspector",
+        "vue": "L3 FlowCanvas pure SVG workflow DAG + node inspector"
+      },
+      "requiredProps": [
+        "spec",
+        "workspaceId"
+      ],
+      "optionalProps": [],
+      "events": [],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "TelemetryWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "TanStack Query + L2 Gauge/Timeline/CalendarHeatmap + L1 Flag/Sparkline/Meter",
+        "vue": "TanStack Query + L2 Gauge/Timeline/CalendarHeatmap + L1 Flag/Sparkline/Meter"
+      },
+      "requiredProps": [
+        "spec",
+        "workspaceId"
+      ],
+      "optionalProps": [],
+      "events": [],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "AiAssistantWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "L0 SSE streamAiChat + L3 ChatThread + tool-call cards",
+        "vue": "L0 SSE streamAiChat + L3 ChatThread + tool-call cards"
+      },
+      "requiredProps": [
+        "spec",
+        "workspaceId"
+      ],
+      "optionalProps": [],
+      "events": [],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "GeoMapWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "TanStack Query + L3 WorldMapCanvas + L1 Flag detail bar",
+        "vue": "TanStack Query + L3 WorldMapCanvas + L1 Flag detail bar"
+      },
+      "requiredProps": [
+        "spec",
+        "workspaceId"
+      ],
+      "optionalProps": [],
+      "events": [],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "VoiceConsoleWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "TanStack Query + L2 AudioWaveform + Vishing WebRTC/Sim console",
+        "vue": "TanStack Query + L2 AudioWaveform + Vishing WebRTC/Sim console"
+      },
+      "requiredProps": [
+        "spec",
+        "workspaceId"
+      ],
+      "optionalProps": [],
+      "events": [],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "OrgChartWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "TanStack Query + L3 OrgChartCanvas + employee risk inspector",
+        "vue": "TanStack Query + L3 OrgChartCanvas + employee risk inspector"
+      },
+      "requiredProps": [
+        "spec",
+        "workspaceId"
+      ],
+      "optionalProps": [],
+      "events": [],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "MediaToolsWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "TanStack Query + L1 QrCode + L2 MarkdownView + DocumentViewer + ImageCropDialog",
+        "vue": "TanStack Query + L1 QrCode + L2 MarkdownView + DocumentViewer + ImageCropDialog"
+      },
+      "requiredProps": [
+        "spec",
+        "workspaceId"
+      ],
+      "optionalProps": [],
+      "events": [],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "UiNodeWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "Universal recursive UiNode JSON interpreter + multi-protocol Region hydrator (REST/gRPC-Web/Navree)",
+        "vue": "Universal recursive UiNode JSON interpreter + multi-protocol Region hydrator (REST/gRPC-Web/Navree)"
+      },
+      "requiredProps": [
+        "spec",
+        "workspaceId"
+      ],
+      "optionalProps": [
+        "role"
+      ],
+      "events": [
+        "navigate"
+      ],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "CustomSlotWidget",
+      "layer": "L4",
+      "headlessBase": {
+        "react": "Registered studio slot + L4 WidgetBoundary",
+        "vue": "Registered studio slot + L4 WidgetBoundary"
+      },
+      "requiredProps": [
+        "spec",
+        "workspaceId"
+      ],
+      "optionalProps": [],
+      "events": [],
+      "slots": [],
+      "faultIsolated": true,
+      "lazyCapable": true
+    },
+    {
+      "id": "AppShellLayout",
+      "layer": "L5",
+      "headlessBase": {
+        "react": "L3 SidebarRail + PageHeader + CommandPalette + ThemeCustomizer",
+        "vue": "L3 SidebarRail + PageHeader + CommandPalette + ThemeCustomizer"
+      },
+      "requiredProps": [
+        "appSpec",
+        "activeRoute",
+        "pageTitle",
+        "breadcrumbs"
+      ],
+      "optionalProps": [
+        "pageSubtitle",
+        "headerActions",
+        "engineBadge",
+        "themeConfig"
+      ],
+      "events": [
+        "navigate",
+        "headerAction",
+        "workspaceChange",
+        "localeChange",
+        "roleChange",
+        "themeConfigChange",
+        "toggleTheme"
+      ],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "DashboardGridLayout",
+      "layer": "L5",
+      "headlessBase": {
+        "react": "12-col responsive CSS grid",
+        "vue": "12-col responsive CSS grid"
+      },
+      "requiredProps": [],
+      "optionalProps": [],
+      "events": [],
+      "slots": [
+        "main"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "SplitDetailLayout",
+      "layer": "L5",
+      "headlessBase": {
+        "react": "4/8 responsive split grid",
+        "vue": "4/8 responsive split grid"
+      },
+      "requiredProps": [],
+      "optionalProps": [],
+      "events": [],
+      "slots": [
+        "aside",
+        "main"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "SingleColumnLayout",
+      "layer": "L5",
+      "headlessBase": {
+        "react": "Vertical flex stack",
+        "vue": "Vertical flex stack"
+      },
+      "requiredProps": [],
+      "optionalProps": [],
+      "events": [],
+      "slots": [
+        "main"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "TabbedLayout",
+      "layer": "L5",
+      "headlessBase": {
+        "react": "Tab strip + isolated active slot",
+        "vue": "Tab strip + isolated active slot"
+      },
+      "requiredProps": [
+        "tabs",
+        "activeTabId"
+      ],
+      "optionalProps": [],
+      "events": [
+        "tabChange"
+      ],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Stack",
+      "layer": "L5",
+      "headlessBase": {
+        "react": "Navree Stack [data-slot=stack][data-gap][data-align]",
+        "vue": "Navree Stack [data-slot=stack][data-gap][data-align]"
+      },
+      "requiredProps": [],
+      "optionalProps": [
+        "gap",
+        "align",
+        "span"
+      ],
+      "events": [],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Row",
+      "layer": "L5",
+      "headlessBase": {
+        "react": "Navree Row [data-slot=row][data-gap][data-align][data-justify][data-wrap]",
+        "vue": "Navree Row [data-slot=row][data-gap][data-align][data-justify][data-wrap]"
+      },
+      "requiredProps": [],
+      "optionalProps": [
+        "gap",
+        "align",
+        "justify",
+        "wrap",
+        "scrollOnPhones",
+        "span"
+      ],
+      "events": [],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Grid",
+      "layer": "L5",
+      "headlessBase": {
+        "react": "Navree Grid (cols | fit rem | ratio fr) attribute-driven",
+        "vue": "Navree Grid (cols | fit rem | ratio fr) attribute-driven"
+      },
+      "requiredProps": [],
+      "optionalProps": [
+        "cols",
+        "fit",
+        "ratio",
+        "gap",
+        "span"
+      ],
+      "events": [],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Container",
+      "layer": "L5",
+      "headlessBase": {
+        "react": "Navree Container (sm|md|lg|xl|full)",
+        "vue": "Navree Container (sm|md|lg|xl|full)"
+      },
+      "requiredProps": [],
+      "optionalProps": [
+        "size",
+        "span"
+      ],
+      "events": [],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "Section",
+      "layer": "L5",
+      "headlessBase": {
+        "react": "Navree Section (titled + optional collapsible)",
+        "vue": "Navree Section (titled + optional collapsible)"
+      },
+      "requiredProps": [],
+      "optionalProps": [
+        "title",
+        "description",
+        "bordered",
+        "collapsible",
+        "defaultOpen",
+        "gap",
+        "span"
+      ],
+      "events": [],
+      "slots": [
+        "default"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    },
+    {
+      "id": "SplitPane",
+      "layer": "L5",
+      "headlessBase": {
+        "react": "Navree SplitPane (WAI-ARIA separator drag + Arrow keys + persist + collapse)",
+        "vue": "Navree SplitPane (WAI-ARIA separator drag + Arrow keys + persist + collapse)"
+      },
+      "requiredProps": [
+        "id"
+      ],
+      "optionalProps": [
+        "direction",
+        "initialPercent",
+        "minPercent",
+        "maxPercent",
+        "collapsible",
+        "primaryLabel",
+        "secondaryLabel",
+        "span"
+      ],
+      "events": [
+        "resize"
+      ],
+      "slots": [
+        "primary",
+        "secondary"
+      ],
+      "faultIsolated": false,
+      "lazyCapable": false
+    }
+  ],
+  "compiledPages": [
+    {
+      "id": "activity-studio",
+      "route": "/activity-studio",
+      "layout": "single-column",
+      "hasLayoutTree": false,
+      "tabs": [],
+      "widgets": [
+        {
+          "id": "activity-json-app",
+          "type": "ui-node",
+          "slot": "main",
+          "loading": "eager",
+          "skeleton": "ui-node",
+          "errorPolicy": "isolate"
+        }
+      ]
+    },
+    {
+      "id": "campaign-detail",
+      "route": "/phishing/campaigns/$id",
+      "layout": "composed",
+      "hasLayoutTree": true,
+      "tabs": [],
+      "widgets": [
+        {
+          "id": "campaign-summary-card",
+          "type": "detail-card",
+          "slot": "main",
+          "loading": "eager",
+          "skeleton": "detail",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "campaign-funnel-chart",
+          "type": "chart",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "chart",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "campaign-targets-table",
+          "type": "data-table",
+          "slot": "main",
+          "loading": "onVisible",
+          "skeleton": "table",
+          "errorPolicy": "isolate"
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "route": "/dashboard",
+      "layout": "composed",
+      "hasLayoutTree": true,
+      "tabs": [],
+      "widgets": [
+        {
+          "id": "exec-kpis",
+          "type": "kpi-grid",
+          "slot": "main",
+          "loading": "eager",
+          "skeleton": "kpi-row",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "risk-trend-chart",
+          "type": "chart",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "chart",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "department-risk-chart",
+          "type": "chart",
+          "slot": "main",
+          "loading": "onVisible",
+          "skeleton": "chart",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "recent-campaigns-table",
+          "type": "data-table",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "table",
+          "errorPolicy": "isolate"
+        }
+      ]
+    },
+    {
+      "id": "domain-lab",
+      "route": "/domain-lab",
+      "layout": "tabbed",
+      "hasLayoutTree": false,
+      "tabs": [
+        "tab-media",
+        "tab-ai",
+        "tab-geo",
+        "tab-voice",
+        "tab-org"
+      ],
+      "widgets": [
+        {
+          "id": "domain-media-tools",
+          "type": "media-tools",
+          "slot": "main",
+          "loading": "eager",
+          "skeleton": "media-tools",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "ai-security-assistant",
+          "type": "ai-chat",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "ai-chat",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "global-geo-risk-map",
+          "type": "geo-map",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "geo-map",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "vishing-voice-console",
+          "type": "voice-console",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "voice-console",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "recipient-org-chart",
+          "type": "org-chart",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "org-chart",
+          "errorPolicy": "isolate"
+        }
+      ]
+    },
+    {
+      "id": "phishing-campaigns",
+      "route": "/phishing/campaigns",
+      "layout": "dashboard-grid",
+      "hasLayoutTree": false,
+      "tabs": [],
+      "widgets": [
+        {
+          "id": "phishing-kpis",
+          "type": "kpi-grid",
+          "slot": "main",
+          "loading": "eager",
+          "skeleton": "kpi-row",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "campaigns-table",
+          "type": "data-table",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "table",
+          "errorPolicy": "isolate"
+        }
+      ]
+    },
+    {
+      "id": "recipients",
+      "route": "/recipients",
+      "layout": "tabbed",
+      "hasLayoutTree": false,
+      "tabs": [
+        "tab-directory",
+        "tab-import-ml",
+        "tab-groups",
+        "tab-org"
+      ],
+      "widgets": [
+        {
+          "id": "recipients-table",
+          "type": "data-table",
+          "slot": "main",
+          "loading": "eager",
+          "skeleton": "table",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "recipients-ml-ops-hub",
+          "type": "ui-node",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "ui-node",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "recipients-group-rules",
+          "type": "rule-builder",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "card",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "recipients-org-chart",
+          "type": "org-chart",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "org-chart",
+          "errorPolicy": "isolate"
+        }
+      ]
+    },
+    {
+      "id": "wizard-studio",
+      "route": "/studio",
+      "layout": "tabbed",
+      "hasLayoutTree": false,
+      "tabs": [
+        "tab-wizard",
+        "tab-studio",
+        "tab-rules",
+        "tab-gallery",
+        "tab-controls",
+        "tab-kanban",
+        "tab-flow",
+        "tab-telemetry"
+      ],
+      "widgets": [
+        {
+          "id": "campaign-launch-wizard",
+          "type": "wizard",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "wizard",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "email-lure-studio",
+          "type": "editor",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "editor",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "audience-rule-builder",
+          "type": "rule-builder",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "rule-builder",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "template-gallery",
+          "type": "gallery",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "gallery",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "workspace-controls-form",
+          "type": "form",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "form",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "scenario-kanban-board",
+          "type": "kanban",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "kanban",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "automation-playbook-flow",
+          "type": "flow",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "flow",
+          "errorPolicy": "isolate"
+        },
+        {
+          "id": "resilience-telemetry-deck",
+          "type": "telemetry",
+          "slot": "main",
+          "loading": "lazy",
+          "skeleton": "telemetry",
+          "errorPolicy": "isolate"
+        }
+      ]
+    }
+  ]
+}

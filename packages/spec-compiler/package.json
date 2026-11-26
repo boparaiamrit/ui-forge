@@ -1,0 +1,21 @@
+{
+  "name": "@ui-forge/spec-compiler",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "compile": "tsx src/compile.ts",
+    "check:protocol": "tsx src/check-protocol.ts"
+  },
+  "dependencies": {
+    "@ui-forge/contracts": "workspace:*",
+    "js-yaml": "^4.3.2"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/boparaiamrit/ui-forge.git"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@ui-forge/dependency-gate",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "check": "tsx src/check.ts"
+  },
+  "dependencies": {
+    "@ui-forge/contracts": "workspace:*"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/boparaiamrit/ui-forge.git"
+  }
+}

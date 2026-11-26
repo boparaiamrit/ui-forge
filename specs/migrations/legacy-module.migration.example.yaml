@@ -1,0 +1,35 @@
+# ==============================================================================
+# Migration Manifest Example (Create ONLY When Migrating a Legacy System)
+# ==============================================================================
+# When migrating an existing module (e.g. Next.js `apps/web/app/<module>`),
+# add `specs/migrations/<module>.migration.yaml` BEFORE cutting code.
+
+migrationId: mig-activity-monitor
+module: activity
+legacySource:
+  framework: "Next.js 16 (apps/web)"
+  routes:
+    - "/activity"
+    - "/audit-logs"
+  legacyDependenciesRemoved:
+    - "@tanstack/react-table"
+    - "lucide-react"
+    - "@radix-ui/react-dropdown-menu"
+    - "@radix-ui/react-tabs"
+
+targetSpec:
+  protocolFile: "specs/protocol.yaml"
+  contractFile: "specs/contracts/activity.contract.yaml"
+  pageFile: "specs/pages/activity-studio.yaml"
+  targetRoute: "/activity-studio"
+
+parityGates:
+  - "All legacy API payloads mapped to activity.contract.yaml operations"
+  - "Workspace tenant scoping verified across ws-uae-bank <-> ws-india-ops"
+  - "RBAC Analyst (read-only) vs Admin (ack) verified live"
+  - "Desktop 1440x900, Short Laptop 1024x600, Mobile 390x844, Dark & Arabic RTL screenshots visually approved"
+  - "pnpm run check:protocol && pnpm run validate:poc exit 0"
+
+cutoverStrategy:
+  mode: "strangler-fig-route-flag"
+  rollbackPlan: "Toggle feature flag back to legacy Next.js route; zero DB schema rollback needed."

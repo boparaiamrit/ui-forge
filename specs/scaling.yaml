@@ -1,0 +1,78 @@
+# ==============================================================================
+# TIER 5 — Architecture Scaling, Worker Selection & Input Ceiling YAML (`specs/scaling.yaml`)
+# ==============================================================================
+# Eliminates guesswork on HOW to scale, WHEN to use a worker vs sync HTTP,
+# HOW to isolate tenant queues (UI Forge Security Agent #4 + Superdev BE-10/BE-11),
+# and WHAT hard payload ceilings protect every endpoint from abuse.
+
+scalingVersion: "5.0.0"
+
+inputCeilings:
+  maxJsonBodyBytes: 65536          # 64 KB cap for standard JSON API/gRPC calls (HTTP 413 on exceed)
+  maxMultipartUploadBytes: 10485760 # 10 MB cap for DropZone CSV/XLSX/attachment uploads
+  maxJsonNestingDepth: 16          # Rejects deeply nested JSON DoS payloads (HTTP 400)
+  maxStringFieldChars: 4000        # Standard plain-text field limit (rich HTML uses dedicated editor endpoint)
+  maxListPageSize: 100             # Superdev BE-7 hard cap: per_page > 100 -> HTTP 400
+  maxBulkIdsPerRequest: 500        # Bulk mutations > 500 IDs MUST queue an async worker job
+  blockPrototypePollutionKeys: ["__proto__", "prototype", "constructor"]
+  blockScriptPatternsInPlainText: true
+
+scalingTiers:
+  - tier: "T1-Startup"
+    usersRange: "1 - 10,000"
+    rowsPerTable: "< 100k"
+    databaseStrategy: "Single PostgreSQL 16 + TimescaleDB primary with composite (company_id, workspace_id, domain_id) B-tree indexes"
+    paginationStrategy: "Offset (<= 100/page) for admin tables; Keyset cursor for audit/activity streams"
+    cacheStrategy: "Workspace-prefixed Redis opt-in cache (BE-13); zero caching of auth/writes/audit"
+    workerTopology: "Single Redis/BullMQ worker process (concurrency=8, tenant-fair FIFO)"
+  - tier: "T2-Growth"
+    usersRange: "10,000 - 250,000"
+    rowsPerTable: "100k - 10M"
+    databaseStrategy: "Primary + Read Replica for analytics/reports; TimescaleDB chunk compression + mandatory time-range filters (BE-16)"
+    paginationStrategy: "Mandatory O(1) keyset cursor pagination on all event, audit, and large recipient lists"
+    cacheStrategy: "Read-through Redis cache with write-invalidation tags + CDN immutable asset caching"
+    workerTopology: "Dedicated queue-lane worker pools (mail-sim vs mail-notify vs directory-sync vs ml-scoring) preventing noisy-neighbor starvation"
+  - tier: "T3-Enterprise-MultiRegion"
+    usersRange: "250,000+"
+    rowsPerTable: "10M+"
+    databaseStrategy: "In-country regional pods (India / UAE / EU) with isolated DBs + connection pooling (PgBouncer) + tenant-level rate buckets"
+    paginationStrategy: "Keyset cursor + pre-aggregated Timescale continuous aggregates for dashboards"
+    cacheStrategy: "Regional Redis clusters + Envoy gRPC-Web edge gateway"
+    workerTopology: "Autoscaled stateless worker groups + isolated sandbox processes for CPU/media jobs (video render, PDF, ML inference)"
+
+workerSelectionMatrix:
+  - executionClass: "sync-http"
+    whenToUse: "Interactive CRUD, single-record reads/writes, validation, and indexed queries completing in < 250 ms"
+    forbidWhen: "External third-party API calls (SMTP/Graph/Okta), file parsing > 50 rows, ML batch scoring, or > 500ms CPU"
+    tenantIsolationRule: "Mandatory HTTP JwtGuard + TenantContextGuard + Workspace WHERE clause"
+    idempotencyRequired: true
+    maxDurationMs: 2500
+    retryPolicy: "None on server; client retries only 401 (single-flight refresh) and 429 (Retry-After)"
+  - executionClass: "async-queue"
+    whenToUse: "CSV/XLSX imports, directory sync, bulk > 500 records, simulation dispatch, email/SMS/vishing delivery, ML cohort scoring"
+    forbidWhen: "User needs immediate synchronous record ID before next click (return jobId 202 Accepted instead)"
+    tenantIsolationRule: "UI Forge Agent #4 Law: Worker processors bypass HTTP guards — payload MUST carry (companyId, workspaceId, domainId) and EVERY DB query MUST scope by them"
+    idempotencyRequired: true
+    maxDurationMs: 120000
+    retryPolicy: "3 attempts exponential backoff (1s -> 30s -> 300s) -> Dead Letter Queue (queue:failed); never blindly retry non-idempotent side effects"
+  - executionClass: "scheduled-cron"
+    whenToUse: "Periodic SLA digests, directory delta syncs, nightly ML risk rescoring, token/certificate renewal"
+    forbidWhen: "Event-driven work that can fire immediately on a domain event"
+    tenantIsolationRule: "Iterates workspaces explicitly; opens a fresh tenant-scoped Unit of Work per workspace (never cross-tenant mega-transaction)"
+    idempotencyRequired: true
+    maxDurationMs: 300000
+    retryPolicy: "Superdev BE-11 Law: Safe to run twice; record last_run_local_date per workspace timeZone and catch up missed days safely"
+  - executionClass: "isolated-worker"
+    whenToUse: "Heavy CPU/memory or untrusted media work (headless video rendering, PDF export, malware/attachment sandboxing, local ML models)"
+    forbidWhen: "Lightweight DB updates"
+    tenantIsolationRule: "Zero shared mutable state between runs; strict memory cap (--max-old-space-size / cgroup) and hard timeout kill"
+    idempotencyRequired: true
+    maxDurationMs: 600000
+    retryPolicy: "Max 2 attempts on OOM/crash -> alert ops + dead-letter"
+  - executionClass: "sse-stream"
+    whenToUse: "AI assistant token + tool-call streaming, live sync progress mirrors, SOC real-time event tailing"
+    forbidWhen: "Request/response CRUD mutations"
+    tenantIsolationRule: "Authenticate & verify workspaceId on stream handshake; detach timers/subscriptions immediately on req.close"
+    idempotencyRequired: false
+    maxDurationMs: 180000
+    retryPolicy: "Client reconnects with Last-Event-ID; server enforces per-user concurrent stream cap"

@@ -1,0 +1,97 @@
+# ==============================================================================
+# TIER 9 — Executable User Stories, Acceptance (PASS) & Rejection (MUST FAIL) YAML
+# Module: `activity`
+# ==============================================================================
+# Mechanically cross-checked by `check:protocol`:
+# EVERY operation in `specs/contracts/activity.contract.yaml` MUST have BOTH
+# positive `mustPass` scenarios AND negative `mustReject` adversarial/edge cases.
+
+moduleId: "activity"
+contractFile: "specs/contracts/activity.contract.yaml"
+
+stories:
+  - id: "US-ACT-01"
+    title: "SOC Analyst filters live gRPC-Web security stream via Command Ribbon"
+    actor: "SOC Admin or Read-Only Analyst"
+    userStory: "As a SOC operator, I want to filter tenant-scoped security activity by severity via the Command Ribbon so I can isolate critical BEC/ESA incidents in under 2 seconds."
+    coveredOperations: ["activity.listEvents", "activity.stats"]
+    testLevels: ["L0-unit", "BE-invariant", "E2E-browser", "visual-desktop-mobile"]
+    mustPass:
+      - id: "PASS-ACT-01"
+        given: "Authenticated Admin in ws-uae-bank opens /activity-studio"
+        when: "Operator clicks Ribbon ToggleGroup 'Critical'"
+        then: "gRPC-Web ActivityService/ListEvents returns grpc-status: 0 with only critical rows scoped to ws-uae-bank and Navree API KPIs stay accurate"
+      - id: "PASS-ACT-02"
+        given: "Operator switches workspace ws-uae-bank -> ws-india-ops"
+        when: "Stream & KPIs re-hydrate"
+        then: "All returned rows carry workspaceId=ws-india-ops and KPIs switch from 1,428 to 1,184 with zero stale cache leak"
+    mustReject:
+      - id: "REJ-ACT-01"
+        operation: "activity.listEvents"
+        attackClass: "invalid-enum"
+        input: "POST /grpc/.../ListEvents with { request: { severity: 'bogus' } }"
+        expectedHttpStatus: 400
+        expectedGrpcStatus: "3"
+        expectedErrorCode: "INVALID_ARGUMENT"
+      - id: "REJ-ACT-02"
+        operation: "activity.listEvents"
+        attackClass: "oversized-payload"
+        input: "POST JSON body > 64 KB (70 KB padding bomb)"
+        expectedHttpStatus: 413
+        expectedErrorCode: "PAYLOAD_TOO_LARGE"
+      - id: "REJ-ACT-03"
+        operation: "activity.listEvents"
+        attackClass: "prototype-pollution"
+        input: "JSON body containing __proto__ or constructor keys"
+        expectedHttpStatus: 400
+        expectedErrorCode: "PROTOTYPE_POLLUTION_BLOCKED"
+      - id: "REJ-ACT-07"
+        operation: "activity.stats"
+        attackClass: "rbac-and-auth-bypass"
+        input: "GET /api/v1/navree/activity-stats with x-role-profile: locked (lacks activity:read) or expired bearer token"
+        expectedHttpStatus: 403
+        expectedErrorCode: "PERMISSION_DENIED"
+
+  - id: "US-ACT-02"
+    title: "Admin acknowledges a critical alert idempotently with authoritative server RBAC"
+    actor: "Workspace Admin (allowed) vs Analyst (refused)"
+    userStory: "As a Workspace Admin, I want to acknowledge security alerts once with an immutable audit record, while preventing read-only Analysts from mutating state even via direct API calls."
+    coveredOperations: ["activity.acknowledge"]
+    testLevels: ["BE-invariant", "security-rbac", "E2E-browser"]
+    mustPass:
+      - id: "PASS-ACT-03"
+        given: "Admin clicks Acknowledge on unacknowledged critical event act-901"
+        when: "POST /api/v1/navree/activity-feed/ack succeeds"
+        then: "Row transitions to Acked, single audit entry is recorded, and retrying the same ack returns 200 alreadyAcknowledged=true without duplicating audit rows (INV-ACT-02)"
+    mustReject:
+      - id: "REJ-ACT-04"
+        operation: "activity.acknowledge"
+        attackClass: "rbac-bypass"
+        input: "Direct HTTP POST with x-role-profile: analyst bypassing UI lock"
+        expectedHttpStatus: 403
+        expectedErrorCode: "PERMISSION_DENIED"
+      - id: "REJ-ACT-05"
+        operation: "activity.acknowledge"
+        attackClass: "deep-json-bomb"
+        input: "Nested JSON payload exceeding depth 16"
+        expectedHttpStatus: 400
+        expectedErrorCode: "JSON_TOO_DEEP"
+
+  - id: "US-ACT-03"
+    title: "Server-authored Navree Native brief renders safely with forward-compatible fallback"
+    actor: "SOC Operator on Desktop or 390px Mobile"
+    userStory: "As a platform architect, I want the server to deliver a live Readiness Gauge, Sparkline, Markdown & QR handoff tree via X-Navree-Native: 1 without shipping raw HTML or crashing older clients."
+    coveredOperations: ["activity.nativeBrief"]
+    testLevels: ["L0-unit", "BE-invariant", "E2E-browser", "visual-desktop-mobile"]
+    mustPass:
+      - id: "PASS-ACT-04"
+        given: "GET /_navree/native/activity-brief passes UiNodeSchema + validateUiNodeTree (INV-ACT-03)"
+        when: "Rendered in React 19 and Vue 3.5"
+        then: "250-degree Gauge, smooth Sparkline, QR SVG, and Unknown->alt fallback render cleanly with 0px overflow at 390x844"
+    mustReject:
+      - id: "REJ-ACT-06"
+        operation: "activity.nativeBrief"
+        attackClass: "xss-script-or-invalid-node"
+        input: "Server or malicious tree attempting raw HTML / depth > 32 / missing gRPC service"
+        expectedHttpStatus: 500
+        expectedErrorCode: "INTERNAL"

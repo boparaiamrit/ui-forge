@@ -1,0 +1,107 @@
+# ==============================================================================
+# TIER 5 — Full-Stack Vertical Module YAML (`specs/modules/recipients.module.yaml`)
+# ==============================================================================
+# Proves UI Forge v5 can express the COMPLETE production UI Forge `recipients` module
+# (Directory, Dynamic Groups, CSV DropZone Import, Cursor Infinite Audit Stream,
+# ML Cohort Risk Scoring, Data Quality Gauge/Meter, and Reingold-Tilford Org-Chart).
+
+moduleId: "recipients"
+name: "Recipients Directory, Groups, Import & ML Risk"
+version: "1.0.0"
+owner: "UI Forge Core Platform"
+status: "verified-poc"
+
+references:
+  protocolFile: "specs/protocol.yaml"
+  contractFile: "specs/contracts/recipients.contract.yaml"
+  pageFile: "specs/pages/recipients.yaml"
+  migrationFile: "specs/migrations/recipients.migration.yaml"
+
+database:
+  engine: "postgresql-16-timescale"
+  tenantColumns: ["company_id", "workspace_id", "domain_id"]
+  tables:
+    - name: "recipients"
+      primaryKey: "id"
+      softDeleteColumn: "deleted_at"
+      indexes:
+        - "uidx_recipients_tenant_email (company_id, workspace_id, domain_id, lower(email)) WHERE deleted_at IS NULL"
+        - "idx_recipients_tenant_risk (workspace_id, risk_score DESC, id DESC)"
+      columns:
+        - { name: "id", type: "uuid", nullable: false }
+        - { name: "company_id", type: "uuid", nullable: false }
+        - { name: "workspace_id", type: "uuid", nullable: false }
+        - { name: "domain_id", type: "uuid", nullable: false }
+        - { name: "full_name", type: "text", nullable: false }
+        - { name: "email", type: "varchar(320)", nullable: false }
+        - { name: "phone_e164", type: "varchar(32)", nullable: true }
+        - { name: "department", type: "varchar(120)", nullable: false }
+        - { name: "manager_id", type: "uuid", nullable: true }
+        - { name: "risk_score", type: "smallint", nullable: false }
+        - { name: "status", type: "recipient_status_enum", nullable: false }
+        - { name: "deleted_at", type: "timestamptz", nullable: true }
+    - name: "recipient_audit_log"
+      primaryKey: "id"
+      softDeleteColumn: "deleted_at"
+      indexes:
+        - "idx_recipient_audit_keyset (workspace_id, seq_id DESC)"
+      columns:
+        - { name: "id", type: "uuid", nullable: false }
+        - { name: "seq_id", type: "bigint", nullable: false }
+        - { name: "workspace_id", type: "uuid", nullable: false }
+        - { name: "actor", type: "text", nullable: false }
+        - { name: "summary", type: "text", nullable: false }
+        - { name: "severity", type: "varchar(16)", nullable: false }
+        - { name: "created_at", type: "timestamptz", nullable: false }
+
+backend:
+  architectureStyle: "3-layer-clean"
+  referenceImplementation:
+    repository: "packages/poc-api-server/src/modules/recipients/recipients.repository.ts"
+    service: "packages/poc-api-server/src/modules/recipients/recipients.service.ts"
+    transport: "packages/poc-api-server/src/modules/recipients/recipients.transport.ts"
+  productionTargetPath: "apps/api/src/modules/recipients"
+  protocolsExposed: ["rest", "grpc-web", "navree-api", "navree-native"]
+  permissionsEnforced: ["recipients:read", "recipients:write", "recipients:delete", "recipients:import", "recipients:sync"]
+  invariantsEnforced: ["INV-REC-01", "INV-REC-02", "INV-REC-03", "INV-REC-04", "INV-REC-05", "INV-REC-06"]
+  backgroundJobs:
+    - { id: "recipients.directory-sync", schedule: "0 */4 * * *", queue: "hf-directory-sync", description: "Delta sync M365/Google/Okta/LDAP/SCIM with conflict staging" }
+    - { id: "recipients.ml-risk-rescore", schedule: "30 2 * * *", queue: "hf-ml-risk-scorer", description: "Nightly ML human-risk scoring model pass per tenant cohort" }
+    - { id: "recipients.csv-import-worker", schedule: "on-demand", queue: "hf-csv-import", description: "Async chunked CSV/XLSX ingestion with row-level conflict reports" }
+
+frontend:
+  route: "/recipients"
+  compositionMode: "tabbed-lazy-default-plus-ui-node-v5"
+  zeroHandwrittenPageCode: true
+  blocksUsed:
+    - "TabbedLayout"
+    - "DataTableWidget"
+    - "DrawerShell"
+    - "FormWidget"
+    - "RemoteCombobox"
+    - "PhoneInput"
+    - "UiNodeWidget"
+    - "Alert"
+    - "Popover"
+    - "HoverCard"
+    - "DropZone"
+    - "InfiniteScroll"
+    - "ActivityFeed"
+    - "Gauge"
+    - "Meter"
+    - "RuleBuilderWidget"
+    - "OrgChartWidget"
+    - "UserText"
+
+verification:
+  unitTestSuite: "pnpm run test:core"
+  protocolGate: "pnpm run check:protocol"
+  e2eChecks:
+    - "i18n-rtl-usertext"
+    - "war-room-mobile-reuse-safety"
+    - "v5-recipients-full-module-ml-dropzone-infinite"
+  visualProofScreenshots:
+    - "14-arabic-rtl-react.png"
+    - "22-mobile-table-portal-390-react.png"
+    - "26-recipients-ml-dropzone-infinite-react.png"
+    - "26-recipients-ml-dropzone-infinite-vue.png"

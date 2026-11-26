@@ -1,0 +1,81 @@
+# ==============================================================================
+# TIER 1 — System & Platform Governance YAML (`specs/system.yaml`)
+# ==============================================================================
+# Top-level source of truth for product identity, runtime environments,
+# performance/responsive SLO budgets, compliance invariants, and security laws.
+# Cross-checked against `protocol.yaml` & `architecture.yaml` by `check:protocol`.
+
+systemId: "uiforge-v3"
+name: "UI Forge v3 — Human Risk Management Platform"
+organization: "UI Forge (UK)"
+version: "5.0.0"
+protocolVersion: "5.0.0"
+uiVocabVersion: 5
+
+environments:
+  - id: local
+    label: "Local Developer Stack"
+    webUrl: "http://127.0.0.1:5173"
+    apiUrl: "http://127.0.0.1:4901"
+    region: "local"
+    tier: development
+  - id: staging
+    label: "Staging (DigitalOcean BLR)"
+    webUrl: "https://ui-forge-staging.staging.uiforge.dev"
+    apiUrl: "https://ui-forge-staging-backend.staging.uiforge.dev"
+    region: "blr1"
+    tier: staging
+  - id: prod-in
+    label: "Production India (DigitalOcean BLR)"
+    webUrl: "https://dash.uiforge.dev"
+    apiUrl: "https://api.uiforge.dev"
+    region: "blr1"
+    tier: production
+  - id: prod-uae
+    label: "Production UAE (Azure UAE North)"
+    webUrl: "https://dash.ae.uiforge.dev"
+    apiUrl: "https://api.ae.uiforge.dev"
+    region: "uaenorth"
+    tier: production
+
+budgets:
+  reactEntryMaxKb: 400
+  vueEntryMaxKb: 160
+  chartChunkMaxKb: 25
+  geoAtlasLazyMaxKb: 130
+  mobileViewportPx: 390
+  mobileMaxOverflowPx: 4
+  minTouchTargetPx: 32
+  wcagMinContrast: 4.5
+  apiP95Ms: 250
+
+locales:
+  defaultLocale: "en"
+  supported: ["en", "ar", "hi", "fr"]
+  rtlLocales: ["ar"]
+  defaultTimeZone: "Asia/Dubai"
+  userTextBidiIsolation: true
+
+security:
+  multiTenantKeys: ["companyId", "workspaceId", "domainId"]
+  softDeleteColumn: "deletedAt"
+  zeroThirdPartyUiDeps: true
+  bannedThirdPartyUiCount: 34
+  sandboxUntrustedHtml: true
+  forbidInlineEval: true
+  auditLogRetentionDays: 365
+  encryptionInTransit: "TLS 1.3"
+
+releasePolicy:
+  trunkBranch: "production"
+  stagingBranch: "staging"
+  requireStagingBeforeProd: true
+  protocolChangesFirst: true
+  requiredGates:
+    - "pnpm run test:core"
+    - "pnpm run check:protocol"
+    - "pnpm run compile"
+    - "pnpm run check:rules"
+    - "pnpm run check:matrix"
+    - "pnpm run typecheck"
+    - "pnpm run validate:poc"

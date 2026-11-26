@@ -1,0 +1,55 @@
+name: UI Forge v3
+version: "3.0-forge-poc"
+defaultRoute: /dashboard
+defaultLocale: en
+defaultTimeZone: Asia/Dubai
+
+workspaces:
+  - id: ws-uae-bank
+    name: Acme Bank UAE
+    domain: acme-bank.ae
+    timeZone: Asia/Dubai
+  - id: ws-india-ops
+    name: Security India Ops
+    domain: security-ops.in
+    timeZone: Asia/Kolkata
+
+sidebar:
+  - id: analytics
+    label: Analytics
+    items:
+      - id: nav-dashboard
+        label: Executive Risk Dashboard
+        to: /dashboard
+        icon: layout-dashboard
+  - id: operations
+    label: Operations
+    items:
+      - id: nav-campaigns
+        label: Phishing Campaigns
+        to: /phishing/campaigns
+        icon: shield-alert
+        badge: "Live"
+      - id: nav-campaign-detail
+        label: Campaign Detail
+        to: /phishing/campaigns/cmp-q4-mfa
+        icon: activity
+      - id: nav-recipients
+        label: Recipients Directory
+        to: /recipients
+        icon: users
+      - id: nav-studio
+        label: Wizard & Email Studio
+        to: /studio
+        icon: activity
+        badge: "PoC"
+      - id: nav-domain-lab
+        label: Domain & Media Lab
+        to: /domain-lab
+        icon: shield-alert
+        badge: "100%"
+      - id: nav-activity-studio
+        label: Ribbon & Activity App
+        to: /activity-studio
+        icon: activity
+        badge: "v5 JSON"
